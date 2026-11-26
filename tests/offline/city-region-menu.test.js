@@ -6,11 +6,11 @@ const vm = require('node:vm');
 const test = require('node:test');
 const read = file => fs.readFileSync(path.join(__dirname, '../../Root/JS/Component/Root', file), 'utf8');
 
-function node() {
+function node(tagName) {
 	return {
-		children: [], listeners: {}, attributes: {}, value: '',
+		tagName, children: [], listeners: {}, attributes: {}, value: '',
 		set textContent(value) { this.children = []; this.text = value; },
-		get textContent() { return this.text; },
+		get textContent() { return (this.text || '') + this.children.map(child => child.textContent).join(''); },
 		set innerHTML(value) { this.textContent = value.replace(/<[^>]*>/g, ''); },
 		appendChild(child) { this.children.push(child); },
 		setAttribute(key, value) { this.attributes[key] = value; },
@@ -134,8 +134,11 @@ test('city search ignores stale results and selects the registered city with its
 	assert.equal(events[1].selected.center.lat, 1);
 });
 
-test('the decode picker filters Google predictions to cities and uses unknown cities as search context', () => {
+test('the decode picker bolds city names and uses unregistered Google cities as search context', () => {
 	const {api, city, events, nodes, search} = runtime('history');
+	const closeHistory = api.hideDecodeCityHistoryMessage;
+	vm.runInContext(read('City.js'), api);
+	vm.runInContext(read('Code/Model.js'), api);
 	const cityField = city.parts['.city_region_search'];
 	cityField.closest = () => city;
 	const viewport = {north: 44, south: 43, east: -78, west: -80};
@@ -154,7 +157,8 @@ test('the decode picker filters Google predictions to cities and uses unknown ci
 	};
 	Object.assign(api, {
 		map: {}, isDecodeView: () => true, getGooglePlacesLibrary: () => places,
-		lookupCityRegionCities: (_query, callback) => callback({known: {name: 'Toronto', gp_id: 'registered'}}),
+		hideDecodeCityHistoryMessage: closeHistory,
+		lookupCityRegionCities: (_query, callback) => callback({known: {name: 'Toronto', country: 'Canada', gp_id: 'registered'}}),
 		getCityFromCityGp_id: (_id, success, failure) => { registryResult = {success, failure}; },
 		startDecodePlaceSearch: (_places, label, geometry) => events.push({label, geometry})
 	});
@@ -166,18 +170,27 @@ test('the decode picker filters Google predictions to cities and uses unknown ci
 	assert.equal(predictions[0].request.sessionToken, predictions[1].request.sessionToken);
 	const options = [
 		{place_id: 'registered', description: 'Toronto, ON, Canada'},
-		{place_id: 'unknown', description: 'Toro, Spain'}
+		{place_id: 'unknown', description: 'Toro, Zamora, Spain', terms: ['Toro', 'Zamora', 'Spain'].map(value => ({value}))}
 	];
 	predictions[0].callback(options, 'OK');
-	assert.equal(results.children.length, 0);
+	assert.equal(results.children.length, 1);
+	const registeredLabel = results.children[0].children[0].children[0].children[0];
+	assert.equal(registeredLabel.textContent, 'Canada \\ Toronto');
+	assert.equal(registeredLabel.children[0].tagName, 'strong');
+	assert.equal(registeredLabel.children[0].textContent, 'Toronto');
 	predictions[1].callback(options, 'OK');
-	assert.deepEqual(results.children[0].children.map(child => child.textContent), ['Google Maps', 'Toro, Spain']);
-	results.children[0].children[1].click();
+	const [button, attribution] = results.children[1].children;
+	assert.equal(results.children[1].children.length, 2);
+	assert.equal(button.textContent, 'Spain \\ Zamora \\ Toro');
+	assert.equal(button.children[0].children[0].tagName, 'strong');
+	assert.equal(button.children[0].children[0].textContent, 'Toro');
+	assert.equal(attribution.textContent, 'Google Maps');
+	button.click();
 	registryResult.failure(true);
 	assert.equal(details.request.placeId, 'unknown');
 	assert.equal(details.request.sessionToken, predictions[1].request.sessionToken);
 	details.callback({geometry: {viewport, location: {lat: 43.5, lng: -79}}}, 'OK');
-	assert.equal(events[0].label, 'Toro, Spain');
+	assert.equal(events[0].label, 'Toro, Zamora, Spain');
 	assert.equal(events[0].geometry.viewport, viewport);
 	assert.equal(events[1], 'close-history');
 	assert.equal(nodes.decode_place_input.focused, true);

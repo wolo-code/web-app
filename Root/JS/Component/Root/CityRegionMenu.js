@@ -157,16 +157,15 @@ function showGoogleCityChoices(places, googleSearch, query, matches, results, mo
 		group.className = 'city_region_google_results city_region_list';
 		group.setAttribute('role', 'group');
 		group.setAttribute('aria-label', 'Google Maps cities');
-		var attribution = document.createElement('div');
-		attribution.className = 'city_region_google_attribution';
-		attribution.setAttribute('translate', 'no');
-		attribution.textContent = 'Google Maps';
-		group.appendChild(attribution);
 		choices.forEach(function(prediction) {
 			var button = document.createElement('button');
 			button.type = 'button';
-			button.className = 'city_region_option';
-			button.textContent = prediction.description;
+			button.className = 'city_choice_button';
+			var path = (prediction.terms || []).map(function(term) { return term.value; }).reverse();
+			var label = document.createElement('span');
+			label.className = 'city_choice_name';
+			appendCityChoicePath(label, path.length ? path : [prediction.description]);
+			button.appendChild(label);
 			button.addEventListener('click', function() {
 				useGoogleCityChoice(places, prediction, mode, function() {
 					if(googleSearch.token !== sessionToken) return undefined;
@@ -176,6 +175,11 @@ function showGoogleCityChoices(places, googleSearch, query, matches, results, mo
 			});
 			group.appendChild(button);
 		});
+		var attribution = document.createElement('div');
+		attribution.className = 'city_region_google_attribution';
+		attribution.setAttribute('translate', 'no');
+		attribution.textContent = 'Google Maps';
+		group.appendChild(attribution);
 		results.appendChild(group);
 	});
 }

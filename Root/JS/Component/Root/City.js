@@ -1183,6 +1183,14 @@ function renderCityChoices(container, choices) {
 		container.appendChild(buildCityChoiceList(entries, 0));
 }
 
+function appendCityChoicePath(label, path) {
+	if(path.length > 1)
+		label.textContent = path.slice(0, -1).join(' \\ ') + ' \\ ';
+	var city = document.createElement('strong');
+	city.textContent = path[path.length - 1];
+	label.appendChild(city);
+}
+
 function buildCityChoiceList(entries, depth) {
 	var list = document.createElement('ul');
 	list.className = 'city_choice_list';
@@ -1208,7 +1216,7 @@ function buildCityChoiceList(entries, depth) {
 			if(entry.regional)
 				label.innerHTML = entry.path[0];
 			else
-				label.textContent = entry.path.slice(depth).join(' \\ ');
+				appendCityChoicePath(label, entry.path.slice(depth));
 			button.appendChild(label);
 
 			var status = entry.choice.status;

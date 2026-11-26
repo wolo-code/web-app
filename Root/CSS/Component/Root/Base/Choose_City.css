@@ -469,13 +469,15 @@ html.dark-mode .city_region_search_field:focus-within {
 
 .city_region_google_results {
 	margin-block-start: 12px;
-	padding-block-start: 10px;
-	border-block-start: 1px solid rgb(105 183 207 / 45%);
+	padding: 8px;
+	border-radius: 10px;
+	background: rgb(105 183 207 / 10%);
 }
 
 .city_region_google_attribution {
 	color: #5e5e5e;
 	font: 400 0.875rem Roboto, sans-serif;
+	text-align: end;
 	white-space: nowrap;
 }
 

@@ -344,9 +344,13 @@ html.dark-mode #decode_input_button {
 	color: #9a9a9a;
 }
 
-html.dark-mode .decode #decode_input {
+html.dark-mode .decode :is(#decode_input, #decode_place_input) {
 	border-bottom-color: #555;
 	color: #d0d0d0;
+}
+
+html.dark-mode .decode #decode_place_input:focus {
+	border-bottom-color: #69b7cf;
 }
 
 html.dark-mode .action_menu_item svg,

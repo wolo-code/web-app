@@ -76,7 +76,7 @@ function runtime(mode = 'nearby') {
 		field.oninput();
 		return panel.parts['.city_region_search_results'];
 	}
-	return {api, picker, city, region, input, events, requests, search};
+	return {api, picker, city, region, input, events, requests, search, nodes};
 }
 
 test('map picker opens on the active region and selects a covering region without moving the pin', () => {
@@ -132,6 +132,55 @@ test('city search ignores stale results and selects the registered city with its
 	results.rows[0].select();
 	assert.equal(events[1].selected.id, 'pkr');
 	assert.equal(events[1].selected.center.lat, 1);
+});
+
+test('the decode picker filters Google predictions to cities and uses unknown cities as search context', () => {
+	const {api, city, events, nodes, search} = runtime('history');
+	const cityField = city.parts['.city_region_search'];
+	cityField.closest = () => city;
+	const viewport = {north: 44, south: 43, east: -78, west: -80};
+	const predictions = [];
+	let details;
+	let registryResult;
+	const places = {
+		AutocompleteService: class {
+			getPlacePredictions(request, callback) { predictions.push({request, callback}); }
+		},
+		AutocompleteSessionToken: class {},
+		SearchBox: class {},
+		PlacesService: class {
+			getDetails(request, callback) { details = {request, callback}; }
+		}
+	};
+	Object.assign(api, {
+		map: {}, isDecodeView: () => true, getGooglePlacesLibrary: () => places,
+		lookupCityRegionCities: (_query, callback) => callback({known: {name: 'Toronto', gp_id: 'registered'}}),
+		getCityFromCityGp_id: (_id, success, failure) => { registryResult = {success, failure}; },
+		startDecodePlaceSearch: (_places, label, geometry) => events.push({label, geometry})
+	});
+	nodes.decode_place_input = node();
+	api.renderCityRegionMenu('history', 'history');
+	const results = search(city, 'Tor');
+	search(city, 'Toro');
+	assert.equal(predictions[1].request.types[0], '(cities)');
+	assert.equal(predictions[0].request.sessionToken, predictions[1].request.sessionToken);
+	const options = [
+		{place_id: 'registered', description: 'Toronto, ON, Canada'},
+		{place_id: 'unknown', description: 'Toro, Spain'}
+	];
+	predictions[0].callback(options, 'OK');
+	assert.equal(results.children.length, 0);
+	predictions[1].callback(options, 'OK');
+	assert.deepEqual(results.children[0].children.map(child => child.textContent), ['Google Maps', 'Toro, Spain']);
+	results.children[0].children[1].click();
+	registryResult.failure(true);
+	assert.equal(details.request.placeId, 'unknown');
+	assert.equal(details.request.sessionToken, predictions[1].request.sessionToken);
+	details.callback({geometry: {viewport, location: {lat: 43.5, lng: -79}}}, 'OK');
+	assert.equal(events[0].label, 'Toro, Spain');
+	assert.equal(events[0].geometry.viewport, viewport);
+	assert.equal(events[1], 'close-history');
+	assert.equal(nodes.decode_place_input.focused, true);
 });
 
 test('city searches share requests and reuse complete prefixes across picker openings', () => {

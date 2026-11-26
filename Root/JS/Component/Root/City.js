@@ -8,6 +8,8 @@ var decodeCityLookup;
 var decodeCityIssue = '';
 var detectedDecodeCity = null;
 var decodeCityBlockedInput = null;
+var decodeCityLabel = '';
+var decodeCityLabelUnavailable = false;
 
 function getCityAccent(city) {
 	if(typeof city.accent != 'undefined')
@@ -195,6 +197,7 @@ function setDecodeCity(city, source, save_history) {
 	if(!city)
 		return;
 
+	if(source === 'history' && typeof stopDecodePlaceSearch === 'function') stopDecodePlaceSearch();
 	decodeCityLookup = null;
 	setDecodeCityIssue('');
 	selected_decode_city = city;
@@ -210,6 +213,13 @@ function setDecodeCity(city, source, save_history) {
 }
 
 function setDecodeCityLabel(label, unavailable) {
+	decodeCityLabel = label;
+	decodeCityLabelUnavailable = unavailable;
+	if(typeof decodePlaceSearch === 'undefined' || !decodePlaceSearch)
+		renderDecodeCityLabel(label, unavailable);
+}
+
+function renderDecodeCityLabel(label, unavailable) {
 	var city_label = document.getElementById('decode_input_city');
 	if(city_label) {
 		city_label.innerText = label || '\u00a0';
@@ -551,12 +561,13 @@ function syncDecodeCitySourceButtons() {
 		history: document.getElementById('decode_city_history_toggle')
 	};
 	var mapHistory = document.getElementById('map_city_history_toggle');
+	var activeSource = typeof decodePlaceSearch !== 'undefined' && decodePlaceSearch ? null : selected_decode_city_source;
 	var source;
 
 	for(source in controls) {
 		if(controls[source]) {
-			controls[source].classList.toggle('active', selected_decode_city_source == source);
-			if(selected_decode_city_source == source)
+			controls[source].classList.toggle('active', activeSource == source);
+			if(activeSource == source)
 				controls[source].classList.remove('activating');
 		}
 	}

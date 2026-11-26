@@ -114,15 +114,16 @@ function syncProceedButtons() {
 	if(decodeButton && pacInput)
 		decodeButton.classList.toggle('active', hasProceedInput(pacInput.value));
 	if(decodeInputButton && decodeInput) {
-		var blocked = isDecodeCityRetryBlocked(decodeInput);
+		var placeInput = typeof decodePlaceSearch !== 'undefined' && decodePlaceSearch && document.getElementById('decode_place_input');
+		var blocked = !placeInput && isDecodeCityRetryBlocked(decodeInput);
 		var canUseDetectedCity = blocked && detectedDecodeCity;
-		decodeInputButton.classList.toggle('active', !blocked && hasProceedInput(decodeInput.value));
+		decodeInputButton.classList.toggle('active', !blocked && hasProceedInput((placeInput || decodeInput).value));
 		decodeInputButton.toggleAttribute('data-tap-blocked', blocked);
 		if(blocked && !canUseDetectedCity)
 			decodeInputButton.setAttribute('aria-disabled', 'true');
 		else
 			decodeInputButton.removeAttribute('aria-disabled');
-		decodeInputButton.title = canUseDetectedCity ? 'Hold Go to decode with the detected city' : 'Go';
+		decodeInputButton.title = placeInput ? 'Search places' : canUseDetectedCity ? 'Hold Go to decode with the detected city' : 'Go';
 		decodeInputButton.setAttribute('aria-label', decodeInputButton.title);
 	}
 	syncDecodeInputCaseSource();

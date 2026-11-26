@@ -23,6 +23,8 @@ The previous-city and nearby versions of **Choose city or region** open with the
 
 The **City** and **Region** tabs, search fields, and result lists stay centered in **Choose city or region** with equal side space as the scrollbar appears or disappears.
 
+**Google Maps City Results** appear below registered cities in **Search cities** when the picker opens from **Wolo Code Input View** and Google Places is available. Each result shows its geographic context. A city outside the registry becomes the bias for **City Place Search Input**. **Input City Hint** shows that city and still opens **Choose city or region**.
+
 Hover over or keyboard-focus the **Code Reference Info Icon** (`.city_region_reference_info > button`) at the bottom right of the nearby, matching-name, and previous-city pickers to reveal the **Code Reference Hint** (`.city_region_reference_hint`). The icon has equal bottom and side insets. The hint opens beside the trigger with a pointer, a centered **Code Reference Hint Icon**, and a divider between two paragraphs that share the same typography and omit closing full stops. In the second paragraph, “Their use” starts a new line.
 
 
@@ -81,6 +83,8 @@ Overlay Layer dismissal safely handles a missing dialog or no visible dialog, so
 | --- | --- | --- | --- | --- |
 | Full-screen input surface | Wolo Code Input Surface | `#decode_interface_overlay` | Full viewport | Covers the map with the plain input-focused state. Static text hides the caret while editable fields retain it. |
 | Code entry field | Wolo Code Input | `#decode_input`, `#decode_input_case` | Center of viewport | Accepts a Wolo Code such as `\ Wolo Code /`, a DIGIPIN, or a plus code. CSS shows DIGIPIN and plus-code values in uppercase while `#decode_input_case` is `:valid`; other input stays lowercase. |
+| City-biased search field | City Place Search Input | `#decode_place_input`, `startDecodePlaceSearch()` | Center of viewport in search mode | Replaces **Wolo Code Input** after selection from **Google Maps City Results**. Shows Google Places suggestions biased toward the selected city, using the same SearchBox as **Place Search Input**. Selecting a suggestion or using the **Wolo Code Proceed Button** opens results in Map View. |
+| Return to code entry | Use Wolo Code | `#decode_place_back` | Above **City Place Search Input** | Returns to **Wolo Code Input** and focuses the preserved draft. |
 | Alternate-code tip | Decode Input Alternate Tip | `#notification_bottom`, `showDecodeInputAltTip()` | Bottom notification while the Wolo Code Input is focused | Notes that DIGIPIN and plus codes can also be entered, then fades out. |
 | City hint row | Input City Hint | `#decode_city_context`, `#decode_input_city` | Slightly above centered Wolo Code Input, below city source controls | Shows the verified city or region used for decoding, or the muted name of an unavailable detected city. Activating it opens **Choose city or region**. The city text glows softly and grows slightly on hover, with both effects easing in and out. On startup it uses a previous reference when available and otherwise checks the IP city without requesting geolocation. |
 | Reference feedback | Input City Status | `#decode_city_status` | Directly below the city in **Input City Hint** | Appears after a decode attempt needs an unavailable city reference, with the city and input controls in place. Displays the city feedback on its own line, then asks the user to choose a city or region, or enter the full Wolo Code. Both lines wrap on narrow screens. |

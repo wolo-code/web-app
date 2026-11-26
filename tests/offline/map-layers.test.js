@@ -762,7 +762,7 @@ test('Wolo Code Input View has first-launch icon captions', () => {
 	assert.match(decodeCss, /body:not\(\.decode\)\.decode-icon-guide #map_search_cluster/);
 	assert.match(decodeCss, /body:not\(\.decode\)\.decode-icon-guide #map_search_bar/);
 	assert.match(decodeCss, /body:not\(\.decode\)\.decode-icon-guide #pac-input \{\s*opacity:\s*1;\s*\}/);
-	assert.match(decodeCss, /body\.decode-icon-guide #pac-input,\s*body\.decode-icon-guide #decode_input \{\s*caret-color:\s*transparent;\s*\}/);
+	assert.match(decodeCss, /body\.decode-icon-guide #pac-input,\s*body\.decode-icon-guide :is\(#decode_input, #decode_place_input\) \{\s*caret-color:\s*transparent;\s*\}/);
 	assert.match(mapJs, /classList\.contains\('decode-icon-guide'\)/);
 	assert.match(guideJs, /function blurInputsForIconGuide/);
 	assert.match(guideJs, /blurInputsForIconGuide\(\)/);

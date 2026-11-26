@@ -107,6 +107,7 @@ function enterCityMenuRegion(region, mode, codeWords) {
 	closeCityRegionMenu(mode);
 	if(mode === 'matching' && codeWords) popLoader();
 	if(!isDecodeView()) toggleDecodeView();
+	if(typeof stopDecodePlaceSearch === 'function') stopDecodePlaceSearch();
 	var prefix = region.name + ' ';
 	input.value = prefix + (words.length ? ' ' + words.join(' ') : '');
 	input.focus();
@@ -138,6 +139,77 @@ function useCityMenuSearchCity(city, mode) {
 			setDecodeCity(resolved, 'history', true);
 			focusSelectedDecodeCityOnMap(resolved);
 		}
+	});
+}
+
+function showGoogleCityChoices(places, googleSearch, query, matches, results, mode, input) {
+	var dialog = getVisibleOverlayDialog();
+	var request = input.searchRequest;
+	var sessionToken = googleSearch.token || (googleSearch.token = new places.AutocompleteSessionToken());
+	var registered = new Set(Object.values(matches || {}).map(function(city) { return city.gp_id; }));
+	googleSearch.service.getPlacePredictions({input: query, types: ['(cities)'], sessionToken: sessionToken}, function(predictions, status) {
+		if(status !== 'OK' || getVisibleOverlayDialog() !== dialog || input.searchRequest !== request)
+			return;
+		var choices = (predictions || []).filter(function(prediction) { return !registered.has(prediction.place_id); });
+		if(!choices.length)
+			return;
+		var group = document.createElement('div');
+		group.className = 'city_region_google_results city_region_list';
+		group.setAttribute('role', 'group');
+		group.setAttribute('aria-label', 'Google Maps cities');
+		var attribution = document.createElement('div');
+		attribution.className = 'city_region_google_attribution';
+		attribution.setAttribute('translate', 'no');
+		attribution.textContent = 'Google Maps';
+		group.appendChild(attribution);
+		choices.forEach(function(prediction) {
+			var button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'city_region_option';
+			button.textContent = prediction.description;
+			button.addEventListener('click', function() {
+				useGoogleCityChoice(places, prediction, mode, function() {
+					if(googleSearch.token !== sessionToken) return undefined;
+					googleSearch.token = null;
+					return sessionToken;
+				}, input);
+			});
+			group.appendChild(button);
+		});
+		results.appendChild(group);
+	});
+}
+
+function useGoogleCityChoice(places, prediction, mode, takeSessionToken, input) {
+	var dialog = getVisibleOverlayDialog();
+	if(!dialog || !isDecodeView())
+		return;
+	var selection = dialog.citySearchSelection = Symbol();
+	var request = input.searchRequest;
+	function isCurrent() {
+		return getVisibleOverlayDialog() === dialog && dialog.citySearchSelection === selection && input.searchRequest === request &&
+			isDecodeView() && !input.closest('[role="tabpanel"]').hidden;
+	}
+	getCityFromCityGp_id(prediction.place_id, function(city) {
+		if(isCurrent()) useCityMenuSearchCity(city, mode);
+	}, function(missing) {
+		if(!isCurrent()) return;
+		if(!missing) {
+			showNotification('Could not check that city. Choose it again to retry.');
+			return;
+		}
+		new places.PlacesService(map).getDetails({placeId: prediction.place_id, fields: ['geometry'], sessionToken: takeSessionToken()}, function(city, status) {
+			if(!isCurrent()) return;
+			var geometry = status === 'OK' && city && city.geometry;
+			if(!geometry || !geometry.location) {
+				showNotification('Could not load that city. Choose it again to retry.');
+				return;
+			}
+			startDecodePlaceSearch(places, prediction.description, geometry);
+			closeCityRegionMenu(mode);
+			if(mode === 'matching' && chooseCityCodeWords) popLoader();
+			document.getElementById('decode_place_input').focus();
+		});
 	});
 }
 
@@ -212,7 +284,8 @@ function renderCityRegionMenu(id, mode) {
 	var hasCityChoices = !!cityPanel.querySelector('.choose_city_message_list').children.length;
 	selectTab(tabs.querySelector(currentRegion || (!hasCityChoices && mode === 'nearby') ? 'button:last-child' : 'button:first-child'));
 
-	bindCityRegionSearch(cityPanel, function(query, results, report, defer) {
+	var googleSearch;
+	bindCityRegionSearch(cityPanel, function(query, results, report, defer, input) {
 		lookupCityRegionCities(query, function(matches, error) {
 			report(function() {
 				var choices = Object.entries(matches || {}).map(function(entry) {
@@ -224,7 +297,15 @@ function renderCityRegionMenu(id, mode) {
 					};
 				});
 				renderCityChoices(results, choices);
-				return error ? 'City search is unavailable. Try again.' : choices.length ? '' : 'No matching cities.';
+				var places = decodeView && mode !== 'nearby' && query.length >= 2 && !isOfflineMode() &&
+					typeof getGooglePlacesLibrary === 'function' && getGooglePlacesLibrary();
+				var searchGoogle = places && places.AutocompleteService && places.AutocompleteSessionToken && places.PlacesService &&
+					places.SearchBox && map && picker.closest('.choose_city_message') === getVisibleOverlayDialog();
+				if(searchGoogle) {
+					googleSearch = googleSearch || {service: new places.AutocompleteService()};
+					showGoogleCityChoices(places, googleSearch, query, matches, results, mode, input);
+				}
+				return error ? 'Wolo city search is unavailable. Try again.' : choices.length ? '' : 'No matching Wolo cities.';
 			});
 		}, defer);
 	});
@@ -263,7 +344,7 @@ function bindCityRegionSearch(panel, search) {
 			timer = setTimeout(function() {
 				if(input.searchRequest === request) load();
 			}, 200);
-		});
+		}, input);
 	};
 	input.oninput();
 	input.onkeydown = function(event) {

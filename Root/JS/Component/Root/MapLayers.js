@@ -745,6 +745,7 @@ function setMapLayer(layer) {
 	initOsmMapType();
 	clearMapViewClasses();
 	document.body.classList.remove('decode');
+	if(typeof stopDecodePlaceSearch === 'function') stopDecodePlaceSearch();
 	if(layer !== MAP_LAYER_APPLE) {
 		hideAppleMapStage();
 	}
@@ -805,6 +806,7 @@ function isMapViewActive() {
 function ensureMapViewForLocation() {
 	if(document.body.classList.contains('decode')) {
 		document.body.classList.remove('decode');
+		if(typeof stopDecodePlaceSearch === 'function') stopDecodePlaceSearch();
 	}
 	if(!isMapViewActive() || !isMapLayerEnabled(getCurrentMapLayer())) {
 		setMapLayer(getDefaultMapLayer());

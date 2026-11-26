@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 
@@ -41,6 +42,60 @@ test('map SearchBox listeners guard undefined getPlaces results', () => {
 	assert.match(consoleMap, /if\s*\(\s*!places\s*\|\|\s*!places\.length\s*\)/);
 });
 
+test('city search biases suggestions and Go, preserves the code draft, and ignores a cancelled lookup', () => {
+	const code = {value: '\\ Bangalore cat apple tomato /', hidden: false};
+	const place = {value: '', hidden: true, blur() {}};
+	const back = {hidden: true};
+	const nodes = {decode_input: code, decode_place_input: place, decode_place_back: back};
+	const viewport = {north: 1, south: -1, east: 2, west: -2};
+	const suggestion = {name: 'Station', geometry: {location: {lat: 0, lng: 0}}};
+	const searches = [], shown = [], labels = [];
+	let searchBox;
+	const places = {
+		SearchBox: class {
+			constructor(input) { searchBox = this; this.input = input; }
+			addListener(name, callback) { this[name] = callback; }
+			setBounds(bounds) { this.bounds = bounds; }
+			getPlaces() { return [suggestion]; }
+		},
+		PlacesService: class {
+			textSearch(request, callback) { searches.push({request, callback}); }
+		}
+	};
+	const context = vm.createContext({
+		document: {getElementById: id => nodes[id]}, map: {},
+		isDecodeView: () => true, isOfflineMode: () => false,
+		getVisibleOverlayDialog: () => null,
+		getGooglePlacesLibrary: () => places, getSearchBoxPlaceList: box => box.getPlaces(),
+		hideDecodeInputAltTip() {}, setDecodeCityStatus() {}, syncProceedButtons() {}, syncDecodeCitySourceButtons() {},
+		decodeCityLabel: 'Bangalore', decodeCityLabelUnavailable: false,
+		renderDecodeCityLabel: label => labels.push(label)
+	});
+	vm.runInContext(read('Root/JS/Component/Root/Map.js'), context);
+	context.showMapSearchResults = (results, query) => shown.push({results, query});
+	context.startDecodePlaceSearch(places, 'Toro, Spain', {viewport});
+	assert.equal(searchBox.input, place);
+	assert.equal(searchBox.bounds, viewport);
+	assert.equal(code.hidden, true);
+	assert.equal(place.hidden, false);
+	assert.equal(back.hidden, false);
+	place.value = 'Station';
+	searchBox.places_changed();
+	assert.deepEqual(shown, [{results: [suggestion], query: 'Station'}]);
+	context.decode_input_from_form_external();
+	assert.equal(searches[0].request.bounds, viewport);
+	assert.equal(searches[0].request.query, 'Station');
+	context.stopDecodePlaceSearch();
+	searches[0].callback([suggestion], 'OK');
+	searchBox.places_changed();
+	assert.equal(shown.length, 1);
+	assert.equal(code.value, '\\ Bangalore cat apple tomato /');
+	assert.equal(code.hidden, false);
+	assert.equal(place.hidden, true);
+	assert.equal(back.hidden, true);
+	assert.deepEqual(labels, ['Toro, Spain', 'Bangalore']);
+});
+
 const point = { lat: 12.85, lng: 77.63 };
 const parent = {
 	id: 'bengaluru', gp_id: 'parent', name: 'Bengaluru', country: 'India',
@@ -60,7 +115,6 @@ const nestedLocality = {
 };
 
 function loadEncoder({ results, nearby = [suburb, parent], catalog = [parent, suburb, farCity], deferCities = false }) {
-	const vm = require('node:vm');
 	const encoded = [];
 	const lookedUp = [];
 	const pending = [];

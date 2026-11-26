@@ -272,12 +272,17 @@ function setupControls() {
 	bindControl('qr_address_split_toggle', 'click', toggleQRAddressSplit);
 	bindControl('decode_input', 'input', function() { setDecodeCityStatus(''); });
 	bindControl('decode_input', 'input', resizeInput);
+	bindControl('decode_place_input', 'input', syncProceedButtons);
+	bindControl('decode_place_back', 'click', function() {
+		stopDecodePlaceSearch();
+		document.getElementById('decode_input').focus();
+	});
 	addLongpressListener(document.getElementById('decode_input_button'), decode_input_from_form_external, decode_input_from_form_hold);
 	if(typeof syncProceedButtons == 'function') {
 		syncProceedButtons();
 	}
-	bindControl('decode_city_geolocation', 'click', requestDecodeCityGeolocation);
-	bindControl('decode_city_ip', 'click', selectIpDecodeCity);
+	bindControl('decode_city_geolocation', 'click', function() { stopDecodePlaceSearch(); requestDecodeCityGeolocation(); });
+	bindControl('decode_city_ip', 'click', function() { stopDecodePlaceSearch(); selectIpDecodeCity(); });
 	bindControl('decode_input_city', 'click', showDecodeCityHistoryMessage);
 	bindControl('decode_city_history_toggle', 'click', showDecodeCityHistoryMessage);
 	bindControl('map_city_history_toggle', 'click', showDecodeCityHistoryMessage);

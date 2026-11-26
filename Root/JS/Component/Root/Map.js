@@ -5,6 +5,8 @@ var myLocDot;
 var poiPlace;
 var mapPlaces = [];
 var mapSelectionVersion = 0;
+var decodePlaceSearch;
+var decodePlaceSearchBox;
 
 function getPlaceSubpremise(place) {
 	if(!place || !place.address_components)
@@ -562,71 +564,8 @@ function initMap() {
 	}
 	if(searchBox) {
 		searchBox.addListener('places_changed', function() {
-		var places = typeof getSearchBoxPlaceList == 'function' ? getSearchBoxPlaceList(searchBox) : searchBox.getPlaces();
-
-		if (!places || !places.length) {
-			return;
-		}
-		places = places.filter(function(place) {
-			return place.geometry && place.geometry.location;
+			if(isMapViewActive()) showMapSearchResults(getSearchBoxPlaceList(searchBox));
 		});
-		if(!places.length)
-			return;
-
-		cleanUp();
-		mapPlaces = mapPlaces.filter(function(entry) {
-			if(entry.card) {
-				entry.result = false;
-				return true;
-			}
-			if(!entry.result)
-				return true;
-			entry.marker.setMap(null);
-			return false;
-		});
-
-		var bounds = new google.maps.LatLngBounds();
-		if(places.length == 1) {
-			clearAddress();
-			var pos = resolveLatLng(places[0].geometry.location);
-			focus___(pos);
-			encode(pos);
-			clearAddress();
-			attachMapPoiPlace(places[0], mapSelectionVersion);
-			getAddress(pos);
-		}
-		else {
-			places.forEach(function(place) {
-				var icon = {
-					url: place.icon,
-					size: new google.maps.Size(71, 71),
-					origin: new google.maps.Point(0, 0),
-					anchor: new google.maps.Point(17, 34),
-					scaledSize: new google.maps.Size(25, 25)
-				};
-
-				var resultMarker = new google.maps.Marker({
-					map: map,
-					icon: icon,
-					title: place.name,
-					position: place.geometry.location
-				});
-				var entry = {marker: resultMarker, name: place.name, place: place, result: true};
-				bindMapPlaceMarker(resultMarker, function(event) {
-					loadMapPlace(entry, !!(event && event.domEvent && event.domEvent.shiftKey));
-				});
-				mapPlaces.push(entry);
-
-				if (place.geometry.viewport) {
-					bounds.union(place.geometry.viewport);
-				} else {
-					bounds.extend(place.geometry.location);
-				}
-			});
-			map.fitBounds(bounds);
-		}
-		renderMapPlaces();
-	});
 	}
 
 	setupMapTouchHold();
@@ -759,6 +698,10 @@ function decode_input_from_map_add() {
 function decode_input_from_form_hold() {
 	if(skipIconGuideAutoShow() || !map)
 		return;
+	if(decodePlaceSearch) {
+		submitDecodePlaceSearch();
+		return;
+	}
 	if(detectedDecodeCity || !isDecodeCityRetryBlocked(document.getElementById('decode_input'))) {
 		initWCode_jump_ask = false;
 		initWCode_jumpToMap = false;
@@ -772,6 +715,10 @@ function decode_input_from_form(allowDetectedCity) {
 }
 
 function decode_input_from_form_external() {
+	if(decodePlaceSearch) {
+		submitDecodePlaceSearch();
+		return;
+	}
 	if(!map || isDecodeCityRetryBlocked(document.getElementById('decode_input')))
 		return;
 	initWCode_jump_ask = true;
@@ -954,6 +901,128 @@ function invalidCodeSearchMap() {
 	var query = pendingInvalidQuery;
 	hideInvalidCodeDialog();
 	searchMapWithQuery(query);
+}
+
+function startDecodePlaceSearch(places, label, geometry) {
+	var input = document.getElementById('decode_place_input');
+	var bounds = geometry.viewport || new google.maps.Circle({center: geometry.location, radius: 15000}).getBounds();
+	if(!decodePlaceSearchBox) {
+		decodePlaceSearchBox = new places.SearchBox(input);
+		decodePlaceSearchBox.addListener('places_changed', function() {
+			var query = input.value.trim();
+			if(query && isDecodeView() && decodePlaceSearch && !getVisibleOverlayDialog())
+				showMapSearchResults(getSearchBoxPlaceList(decodePlaceSearchBox), query);
+		});
+	}
+	decodePlaceSearchBox.setBounds(bounds);
+	decodePlaceSearch = {bounds: bounds};
+	input.value = '';
+	input.hidden = false;
+	document.getElementById('decode_place_back').hidden = false;
+	document.getElementById('decode_input').hidden = true;
+	hideDecodeInputAltTip();
+	setDecodeCityStatus('');
+	renderDecodeCityLabel(label);
+	syncDecodeCitySourceButtons();
+}
+
+function stopDecodePlaceSearch() {
+	if(!decodePlaceSearch)
+		return;
+	decodePlaceSearch = null;
+	var input = document.getElementById('decode_place_input');
+	input.blur();
+	input.value = '';
+	input.hidden = true;
+	document.getElementById('decode_place_back').hidden = true;
+	document.getElementById('decode_input').hidden = false;
+	renderDecodeCityLabel(decodeCityLabel, decodeCityLabelUnavailable);
+	syncDecodeCitySourceButtons();
+	syncProceedButtons();
+}
+
+function submitDecodePlaceSearch() {
+	var input = document.getElementById('decode_place_input');
+	var query = input.value.trim();
+	if(!query || !isDecodeView())
+		return;
+	var places = getGooglePlacesLibrary();
+	if(!places || !places.PlacesService || !map || isOfflineMode()) {
+		showNotification('Map search is unavailable');
+		return;
+	}
+	var search = decodePlaceSearch;
+	var request = search.request = Symbol();
+	new places.PlacesService(map).textSearch({query: query, bounds: search.bounds}, function(results, status) {
+		if(!isDecodeView() || decodePlaceSearch !== search || search.request !== request || input.value.trim() !== query || getVisibleOverlayDialog())
+			return;
+		showMapSearchResults(status === 'OK' ? results : [], query);
+	});
+}
+
+function showMapSearchResults(places, query) {
+	places = places && places.filter(function(place) { return place.geometry && place.geometry.location; });
+	if(!places || !places.length) {
+		if(query !== undefined) showNotification('No map results for that search');
+		return;
+	}
+	if(query !== undefined) {
+		ensureMapViewForLocation();
+		document.getElementById('pac-input').value = query;
+		addClassIfPresent(document.getElementById('search_icon'), 'hide');
+		syncProceedButtons();
+	}
+
+	cleanUp();
+	mapPlaces = mapPlaces.filter(function(entry) {
+		if(entry.card) {
+			entry.result = false;
+			return true;
+		}
+		if(!entry.result)
+			return true;
+		entry.marker.setMap(null);
+		return false;
+	});
+
+	if(places.length === 1) {
+		clearAddress();
+		var pos = resolveLatLng(places[0].geometry.location);
+		focus___(pos);
+		encode(pos);
+		clearAddress();
+		attachMapPoiPlace(places[0], mapSelectionVersion);
+		getAddress(pos);
+	}
+	else {
+		var bounds = new google.maps.LatLngBounds();
+		places.forEach(function(place) {
+			var icon = place.icon && {
+				url: place.icon,
+				size: new google.maps.Size(71, 71),
+				origin: new google.maps.Point(0, 0),
+				anchor: new google.maps.Point(17, 34),
+				scaledSize: new google.maps.Size(25, 25)
+			};
+			var resultMarker = new google.maps.Marker({
+				map: map,
+				icon: icon || undefined,
+				title: place.name,
+				position: place.geometry.location
+			});
+			var entry = {marker: resultMarker, name: place.name, place: place, result: true};
+			bindMapPlaceMarker(resultMarker, function(event) {
+				loadMapPlace(entry, !!(event && event.domEvent && event.domEvent.shiftKey));
+			});
+			mapPlaces.push(entry);
+			if(place.geometry.viewport)
+				bounds.union(place.geometry.viewport);
+			else
+				bounds.extend(place.geometry.location);
+		});
+		map.fitBounds(bounds);
+	}
+	renderMapPlaces();
 }
 
 function searchMapWithQuery(query) {

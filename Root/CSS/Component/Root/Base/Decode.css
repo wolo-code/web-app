@@ -417,7 +417,7 @@ body:not(.decode).decode-icon-guide #pac-input {
 }
 
 body.decode-icon-guide #pac-input,
-body.decode-icon-guide #decode_input {
+body.decode-icon-guide :is(#decode_input, #decode_place_input) {
 	caret-color: transparent;
 }
 
@@ -490,7 +490,7 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 	max-height: 166px;
 }
 
-.decode #decode_input, #decode_input_shadow {
+.decode :is(#decode_input, #decode_place_input), #decode_input_shadow {
 	font-family: Roboto;
 	font-size: 1.38em;
 	font-weight: 300;
@@ -521,7 +521,7 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 	width: 1px;
 }
 
-.decode #decode_input {
+.decode :is(#decode_input, #decode_place_input) {
 	padding: 8px;
 	display: inline-block;
 	box-sizing: content-box;
@@ -544,7 +544,40 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 	white-space: pre;
 }
 
-#decode_input {
+#decode_input,
+.decode #decode_input[hidden],
+#decode_place_input,
+.decode #decode_place_input[hidden] {
+	display: none;
+}
+
+.decode #decode_place_input {
+	box-sizing: border-box;
+	min-width: 0;
+	text-transform: none;
+	width: min(312px, calc(100% - 84px));
+}
+
+.decode #decode_place_input:focus {
+	border-bottom-color: #69b7cf;
+	box-shadow: 0 1px #69b7cf;
+	outline: none;
+}
+
+#decode_place_back:not([hidden]) {
+	display: block;
+	min-height: 2em;
+	margin: 0 auto;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+#decode_input_container:has(#decode_place_input:not([hidden])) #decode_input_suggestion_result {
 	display: none;
 }
 

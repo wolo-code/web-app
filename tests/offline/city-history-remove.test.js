@@ -105,6 +105,7 @@ function loadCityEnvironment(initialHistory = []) {
 	vm.createContext(sandbox);
 	const cityJs = fs.readFileSync(path.join(__dirname, '../../Root/JS/Component/Root/City.js'), 'utf8');
 	vm.runInContext(cityJs, sandbox);
+	vm.runInContext(fs.readFileSync(path.join(__dirname, '../../Root/JS/Component/Root/Code/Model.js'), 'utf8'), sandbox);
 	sandbox.getDecodeIpCity = (name, done) => done({ name, id: 'ip-city', center: { lat: 0, lng: 0 } });
 
 	return { sandbox, nodes, storage, getOverlayHidden: () => overlayHidden };
@@ -112,7 +113,7 @@ function loadCityEnvironment(initialHistory = []) {
 
 test('renderDecodeCityHistoryList creates city name and right-side remove button', () => {
 	const history = [
-		{ name: 'Kathmandu', id: 'np-ktm' },
+		{ name: 'Kathmandu', id: 'np-ktm', country: 'Nepal', administrative_level_1: 'Bagmati' },
 		{ name: 'Pokhara', id: 'np-pkr' }
 	];
 	const { sandbox, nodes } = loadCityEnvironment(history);
@@ -131,6 +132,9 @@ test('renderDecodeCityHistoryList creates city name and right-side remove button
 	const name0 = row0.children[0];
 	assert.equal(name0.className, 'decode_city_history_name');
 	assert.equal(name0.innerText, 'Kathmandu');
+	assert.equal(row0.title, 'Nepal \\ Bagmati \\ Kathmandu');
+	assert.equal(row0.getAttribute('aria-label'), row0.title);
+	assert.equal(list.children[1].title, undefined);
 
 	const remove0 = row0.children[1];
 	assert.equal(remove0.className, 'decode_city_history_remove');

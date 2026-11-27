@@ -184,6 +184,7 @@ test('the decode picker bolds city names and uses unregistered Google cities as 
 	assert.equal(button.textContent, 'Spain \\ Zamora \\ Toro');
 	assert.equal(button.children[0].children[0].tagName, 'strong');
 	assert.equal(button.children[0].children[0].textContent, 'Toro');
+	assert.equal(button.title, undefined);
 	assert.equal(attribution.textContent, 'Google Maps');
 	button.click();
 	registryResult.failure(true);
@@ -194,6 +195,27 @@ test('the decode picker bolds city names and uses unregistered Google cities as 
 	assert.equal(events[0].geometry.viewport, viewport);
 	assert.equal(events[1], 'close-history');
 	assert.equal(nodes.decode_place_input.focused, true);
+});
+
+test('only shortened city results show the full path in a hover tooltip', () => {
+	const {api} = runtime();
+	vm.runInContext(read('City.js'), api);
+	vm.runInContext(read('Code/Model.js'), api);
+	const results = node();
+	const ontario = {country: 'Canada', administrative_level_1: 'Ontario'};
+	api.renderCityChoices(results, [
+		{city: {...ontario, name: 'Toronto'}, status: 'Nearby', select() {}},
+		{city: {...ontario, name: 'Ottawa'}, select() {}},
+		{city: {country: 'Spain', name: 'Toro'}, select() {}}
+	]);
+	const [grouped, standalone] = results.children[0].children;
+	assert.equal(grouped.children[0].textContent, 'Canada \\ Ontario');
+	const toronto = grouped.children[1].children[0].children[0];
+	assert.equal(toronto.children[0].textContent, 'Toronto');
+	assert.equal(toronto.title, 'Canada \\ Ontario \\ Toronto');
+	assert.equal(toronto.attributes['aria-label'], 'Canada \\ Ontario \\ Toronto, Nearby');
+	assert.equal(standalone.children[0].textContent, 'Spain \\ Toro');
+	assert.equal(standalone.children[0].title, undefined);
 });
 
 test('city searches share requests and reuse complete prefixes across picker openings', () => {

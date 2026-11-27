@@ -392,7 +392,13 @@ function renderDecodeCityHistoryList() {
 		row.appendChild(remove_btn);
 
 		row.data_id = i;
-		row.title = displayName;
+		if(!regional && city.country) {
+			var fullPath = getFullCity(city, true);
+			if(fullPath !== displayName) {
+				row.title = fullPath;
+				row.setAttribute('aria-label', fullPath);
+			}
+		}
 		row.setAttribute('role', 'button');
 		row.tabIndex = 0;
 		row.addEventListener('keydown', function(e) {
@@ -1228,8 +1234,11 @@ function buildCityChoiceList(entries, depth) {
 				badge.textContent = status;
 				button.appendChild(badge);
 			}
-			if(depth)
-				button.setAttribute('aria-label', entry.path.join(' \\ ') + (status ? ', ' + status : ''));
+			if(depth) {
+				var fullPath = entry.path.join(' \\ ');
+				button.title = fullPath;
+				button.setAttribute('aria-label', fullPath + (status ? ', ' + status : ''));
+			}
 			button.data_id = entry.choice.key;
 			button.addEventListener('click', entry.choice.select);
 			item.appendChild(button);

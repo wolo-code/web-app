@@ -115,6 +115,15 @@ html.dark-mode .city_choice_heading {
 	flex: 1;
 }
 
+.city_choice_name {
+	font-family: Arial, sans-serif;
+	font-weight: 400;
+}
+
+.city_choice_name > strong {
+	font-weight: 700;
+}
+
 .city_choice_status {
 	flex-shrink: 0;
 	margin-inline-start: auto;
@@ -256,6 +265,19 @@ html.dark-mode .decode_city_history_remove:hover {
 
 .city_region_picker .city_region_tabs > button {
 	min-height: 44px;
+}
+
+html.dark-mode .city_region_picker .city_region_tabs > button {
+	background: transparent;
+}
+
+html.dark-mode .city_region_picker .city_region_tabs > button[aria-selected='true'] {
+	background: rgb(105 183 207 / 20%);
+}
+
+.city_region_picker .city_region_tabs > button:focus-visible {
+	outline: 2px solid #69b7cf;
+	outline-offset: -2px;
 }
 
 .city_region_reference_info {

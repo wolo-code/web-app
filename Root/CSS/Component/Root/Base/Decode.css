@@ -494,20 +494,19 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 	display: flex;
 	align-items: flex-end;
 	gap: 2px;
-	width: max-content;
-	max-width: calc(100% - 16px);
+	width: min(368px, calc(100% - 16px));
 	margin-inline: auto;
 }
 
 #decode_input_field {
 	display: flex;
 	align-items: flex-end;
+	flex: 1;
 	min-width: 0;
-	max-width: calc(100% - 46px);
 	border-bottom: 1px solid #8e8e8e;
 }
 
-.decode :is(#decode_input, #decode_place_input), #decode_input_shadow {
+.decode :is(#decode_input, #decode_place_input) {
 	font-family: Roboto, Arial, sans-serif;
 	font-size: 1.38em;
 	font-weight: 300;
@@ -517,8 +516,7 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 }
 
 .decode:has(#decode_input_case:valid) #decode_input,
-.decode:has(#decode_input_case:valid) #decode_input_shadow,
-.decode:has(#decode_input_container:is([data-input-mode='digipin'], [data-input-mode='plus'])) :is(#decode_input, #decode_input_shadow) {
+.decode #decode_input_container:is([data-input-mode='digipin'], [data-input-mode='plus']) #decode_input {
 	text-transform: uppercase;
 }
 
@@ -539,25 +537,15 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 	padding: 8px;
 	display: inline-block;
 	box-sizing: border-box;
+	flex: 1;
 	min-height: 43px;
 	max-height: 112px;
-	min-width: min(262px, calc(100vw - 108px));
-	max-width: calc(100% - 44px);
-	width: 278px;
+	min-width: 0;
 	background-color: transparent;
-	overflow: hidden;
+	overflow-y: auto;
 	resize: none;
 	vertical-align: bottom;
 	margin: 0;
-}
-
-#decode_input_shadow {
-	visibility: hidden;
-	position: absolute;
-	bottom: 36px;
-	max-width: 92%;
-	overflow: hidden;
-	white-space: pre;
 }
 
 #decode_input,
@@ -569,7 +557,6 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 
 .decode #decode_place_input {
 	text-transform: none;
-	width: 312px;
 }
 
 .decode #decode_input_field:has(:is(#decode_input, #decode_place_input):focus-visible) {
@@ -642,44 +629,78 @@ html.dark-mode #decode_input_mode_button {
 	stroke-linejoin: round;
 }
 
-#decode_input_mode_picker:not([hidden]) {
+#decode_input_mode_picker {
+	--mode-arc-start: -54deg;
+	--mode-arc-step: 36deg;
+	--mode-arc-radius: 80px;
+	--mode-option-background: #fff;
+	--mode-option-highlight: #e4f2f6;
+	--mode-option-color: #35657a;
 	position: absolute;
 	z-index: 3;
-	inset-block-start: calc(100% + 6px);
-	inset-inline-start: 0;
-	display: grid;
-	grid-template-columns: repeat(2, 44px);
-	gap: 4px;
-	padding: 6px;
-	border: 1px solid rgb(105 183 207 / 45%);
-	border-radius: 12px;
-	background: #fff;
-	box-shadow: 0 4px 16px rgb(0 0 0 / 14%);
+	inset: 0;
+	pointer-events: none;
+	visibility: hidden;
+	transition: visibility 0s linear 160ms;
 }
 
 html.dark-mode #decode_input_mode_picker {
-	background: #222244;
+	--mode-option-background: #222244;
+	--mode-option-highlight: #344661;
+	--mode-option-color: #f2f2f8;
 }
 
+#decode_input_mode_button[aria-expanded='true'] + #decode_input_mode_picker {
+	visibility: visible;
+	transition-delay: 0s;
+}
+
+/* Reuse the Action Menu's collapsed scale and staggered arc. */
 #decode_input_mode_picker > button {
+	--mode-option-index: 0;
+	--mode-option-angle: calc(var(--mode-arc-start) + var(--mode-option-index) * var(--mode-arc-step));
+	--mode-option-delay: calc(var(--mode-option-index) * 35ms);
+	position: absolute;
+	inset: 0;
 	display: grid;
 	place-items: center;
-	height: 44px;
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
-	background: transparent;
-	color: inherit;
+	background: var(--mode-option-background);
+	box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+	color: var(--mode-option-color);
 	cursor: pointer;
+	opacity: 0;
+	transform: translate(0, 0) scale(.86);
+	transition: opacity 160ms ease, transform 160ms ease;
 }
 
-html.dark-mode #decode_input_mode_picker > button {
-	color: #f2f2f8;
+#decode_input_mode_picker > button:nth-child(2) {
+	--mode-option-index: 1;
 }
 
-#decode_input_mode_button:is(:hover, [aria-expanded='true']),
-#decode_input_mode_picker > button:is(:hover, [aria-pressed='true']) {
+#decode_input_mode_picker > button:nth-child(3) {
+	--mode-option-index: 2;
+}
+
+#decode_input_mode_picker > button:nth-child(4) {
+	--mode-option-index: 3;
+}
+
+#decode_input_mode_button[aria-expanded='true'] + #decode_input_mode_picker > button {
+	pointer-events: auto;
+	opacity: 1;
+	transform: rotate(var(--mode-option-angle)) translateY(calc(-1 * var(--mode-arc-radius))) rotate(calc(-1 * var(--mode-option-angle))) scale(1);
+	transition-delay: var(--mode-option-delay);
+}
+
+#decode_input_mode_button:is(:hover, [aria-expanded='true']) {
 	background: rgb(105 183 207 / 9%);
+}
+
+#decode_input_mode_picker > button:is(:hover, [aria-pressed='true']) {
+	background: var(--mode-option-highlight);
 }
 
 #decode_input_mode_control button:focus-visible {
@@ -687,10 +708,18 @@ html.dark-mode #decode_input_mode_picker > button {
 	outline-offset: -2px;
 }
 
-@media (max-height: 480px) {
-	#decode_input_mode_picker:not([hidden]) {
-		inset-block-start: auto;
-		inset-block-end: calc(100% + 6px);
+@media (max-width: 512px) {
+	#decode_input_mode_picker {
+		--mode-arc-start: 0deg;
+		--mode-arc-step: 22.5deg;
+		--mode-arc-radius: 124px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#decode_input_mode_picker,
+	#decode_input_mode_picker > button {
+		transition: none;
 	}
 }
 

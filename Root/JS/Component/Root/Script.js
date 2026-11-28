@@ -340,12 +340,6 @@ function toggleDecodeViewFromActionMenu() {
 }
 
 function resizeInput() {
-	var shadow = document.getElementById('decode_input_shadow');
-	var longest_line = this.value.split(/\r?\n/).reduce(function(longest, line) {
-		return line.length > longest.length ? line : longest;
-	}, '');
-	shadow.innerText = longest_line || this.getAttribute('placeholder');
-	this.style.width = (shadow.offsetWidth + 16) + 'px';
 	this.style.height = '43px';
 	this.style.height = Math.min(this.scrollHeight + 1, 112) + 'px';
 	if(typeof syncProceedButtons == 'function') {

@@ -54,17 +54,18 @@ function initDecodeInputMode() {
 	if(!control || !button || !picker) return;
 
 	function closePicker() {
-		picker.hidden = true;
+		picker.inert = true;
 		button.setAttribute('aria-expanded', 'false');
 	}
 	button.addEventListener('click', function() {
-		if(!picker.hidden) {
+		if(!picker.inert) {
 			closePicker();
+			button.focus();
 			return;
 		}
-		picker.hidden = false;
+		picker.inert = false;
 		button.setAttribute('aria-expanded', 'true');
-		picker.querySelector('[aria-pressed="true"]').focus();
+		picker.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
 	});
 	picker.addEventListener('click', function(event) {
 		var option = event.target.closest('button[data-input-mode]');
@@ -76,14 +77,14 @@ function initDecodeInputMode() {
 		if(event.relatedTarget && !control.contains(event.relatedTarget)) closePicker();
 	});
 	control.addEventListener('keydown', function(event) {
-		if(event.key !== 'Escape' || picker.hidden) return;
+		if(event.key !== 'Escape' || picker.inert) return;
 		event.preventDefault();
 		event.stopPropagation();
 		closePicker();
 		button.focus();
 	});
 	document.addEventListener('pointerdown', function(event) {
-		if(!picker.hidden && !control.contains(event.target)) closePicker();
+		if(!picker.inert && !control.contains(event.target)) closePicker();
 	});
 	syncDecodeInputMode();
 }

@@ -367,7 +367,7 @@ function renderDecodeCityHistoryList() {
 		if(regional)
 			name.innerHTML = getRegionReferenceHTML(city, displayName);
 		else
-			name.innerText = displayName;
+			appendCityChoicePath(name, [displayName]);
 		row.appendChild(name);
 
 		var remove_btn = document.createElement('button');

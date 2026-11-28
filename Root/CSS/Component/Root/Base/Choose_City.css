@@ -115,12 +115,13 @@ html.dark-mode .city_choice_heading {
 	flex: 1;
 }
 
-.city_choice_name {
+.city_choice_name,
+.decode_city_history_name:has(> strong) {
 	font-family: Arial, sans-serif;
 	font-weight: 400;
 }
 
-.city_choice_name > strong {
+:is(.city_choice_name, .decode_city_history_name) > strong {
 	font-weight: 700;
 }
 

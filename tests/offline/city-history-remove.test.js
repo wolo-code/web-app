@@ -22,7 +22,7 @@ function createNode(tag = 'div') {
 		set textContent(v) { this._text = v; },
 		get textContent() { return this._text !== undefined ? this._text : this.innerText; },
 		set innerText(v) { this._text = v; },
-		get innerText() { return this._text || ''; },
+	get innerText() { return (this._text || '') + this.children.map(child => child.innerText).join(''); },
 		set innerHTML(v) { this._html = v; this.children = []; },
 		get innerHTML() { return this._html || ''; },
 		appendChild(child) {
@@ -131,7 +131,8 @@ test('renderDecodeCityHistoryList creates city name and right-side remove button
 
 	const name0 = row0.children[0];
 	assert.equal(name0.className, 'decode_city_history_name');
-	assert.equal(name0.innerText, 'Kathmandu');
+	assert.equal(name0.children[0].tagName, 'STRONG');
+	assert.equal(name0.children[0].textContent, 'Kathmandu');
 	assert.equal(row0.title, 'Nepal \\ Bagmati \\ Kathmandu');
 	assert.equal(row0.getAttribute('aria-label'), row0.title);
 	assert.equal(list.children[1].title, undefined);

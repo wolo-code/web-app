@@ -215,7 +215,7 @@ function setDecodeCity(city, source, save_history) {
 function setDecodeCityLabel(label, unavailable) {
 	decodeCityLabel = label;
 	decodeCityLabelUnavailable = unavailable;
-	if(typeof decodePlaceSearch === 'undefined' || !decodePlaceSearch)
+	if(typeof decodePlaceSearch === 'undefined' || !decodePlaceSearch || !decodePlaceSearch.label)
 		renderDecodeCityLabel(label, unavailable);
 }
 

@@ -107,7 +107,7 @@ function enterCityMenuRegion(region, mode, codeWords) {
 	closeCityRegionMenu(mode);
 	if(mode === 'matching' && codeWords) popLoader();
 	if(!isDecodeView()) toggleDecodeView();
-	if(typeof stopDecodePlaceSearch === 'function') stopDecodePlaceSearch();
+	if(typeof selectDecodeInputMode === 'function') selectDecodeInputMode('wolo');
 	var prefix = region.name + ' ';
 	input.value = prefix + (words.length ? ' ' + words.join(' ') : '');
 	input.focus();

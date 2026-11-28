@@ -273,10 +273,7 @@ function setupControls() {
 	bindControl('decode_input', 'input', function() { setDecodeCityStatus(''); });
 	bindControl('decode_input', 'input', resizeInput);
 	bindControl('decode_place_input', 'input', syncProceedButtons);
-	bindControl('decode_place_back', 'click', function() {
-		stopDecodePlaceSearch();
-		document.getElementById('decode_input').focus();
-	});
+	initDecodeInputMode();
 	addLongpressListener(document.getElementById('decode_input_button'), decode_input_from_form_external, decode_input_from_form_hold);
 	if(typeof syncProceedButtons == 'function') {
 		syncProceedButtons();
@@ -348,9 +345,9 @@ function resizeInput() {
 		return line.length > longest.length ? line : longest;
 	}, '');
 	shadow.innerText = longest_line || this.getAttribute('placeholder');
-	this.style.width = shadow.offsetWidth+'px';
-	this.style.height = '26px';
-	this.style.height = Math.min(this.scrollHeight - 16, 112)+'px';
+	this.style.width = (shadow.offsetWidth + 16) + 'px';
+	this.style.height = '43px';
+	this.style.height = Math.min(this.scrollHeight + 1, 112) + 'px';
 	if(typeof syncProceedButtons == 'function') {
 		syncProceedButtons();
 	}

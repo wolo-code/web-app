@@ -43,11 +43,16 @@ test('map SearchBox listeners guard undefined getPlaces results', () => {
 });
 
 test('city search biases suggestions and Go, preserves the code draft, and ignores a cancelled lookup', () => {
-	const code = {value: '\\ Bangalore cat apple tomato /', hidden: false};
-	const place = {value: '', hidden: true, blur() {}};
-	const back = {hidden: true};
-	const nodes = {decode_input: code, decode_place_input: place, decode_place_back: back};
+	const code = {value: '\\ Bangalore cat apple tomato /', hidden: false, setAttribute() {}, focus() {}};
+	const place = {value: '', hidden: true, blur() {}, focus() {}};
+	const container = {dataset: {}};
+	const nodes = {
+		decode_input: code, decode_place_input: place,
+		decode_input_mode_control: {querySelectorAll: () => []},
+		decode_input_container: container, decode_input_suggestion_result: {textContent: ''}
+	};
 	const viewport = {north: 1, south: -1, east: 2, west: -2};
+	const mapBounds = {north: 10, south: 5, east: 80, west: 75};
 	const suggestion = {name: 'Station', geometry: {location: {lat: 0, lng: 0}}};
 	const searches = [], shown = [], labels = [];
 	let searchBox;
@@ -63,37 +68,48 @@ test('city search biases suggestions and Go, preserves the code draft, and ignor
 		}
 	};
 	const context = vm.createContext({
-		document: {getElementById: id => nodes[id]}, map: {},
+		document: {getElementById: id => nodes[id]}, map: {getBounds: () => mapBounds},
 		isDecodeView: () => true, isOfflineMode: () => false,
 		getVisibleOverlayDialog: () => null,
 		getGooglePlacesLibrary: () => places, getSearchBoxPlaceList: box => box.getPlaces(),
 		hideDecodeInputAltTip() {}, setDecodeCityStatus() {}, syncProceedButtons() {}, syncDecodeCitySourceButtons() {},
+		resizeInput() {}, selected_decode_city: null, detectedDecodeCity: null,
 		decodeCityLabel: 'Bangalore', decodeCityLabelUnavailable: false,
 		renderDecodeCityLabel: label => labels.push(label)
 	});
 	vm.runInContext(read('Root/JS/Component/Root/Map.js'), context);
+	vm.runInContext(read('Root/JS/Component/Root/InputMode.js'), context);
 	context.showMapSearchResults = (results, query) => shown.push({results, query});
 	context.startDecodePlaceSearch(places, 'Toro, Spain', {viewport});
 	assert.equal(searchBox.input, place);
 	assert.equal(searchBox.bounds, viewport);
 	assert.equal(code.hidden, true);
 	assert.equal(place.hidden, false);
-	assert.equal(back.hidden, false);
+	assert.equal(container.dataset.inputMode, 'place');
 	place.value = 'Station';
 	searchBox.places_changed();
 	assert.deepEqual(shown, [{results: [suggestion], query: 'Station'}]);
 	context.decode_input_from_form_external();
 	assert.equal(searches[0].request.bounds, viewport);
 	assert.equal(searches[0].request.query, 'Station');
-	context.stopDecodePlaceSearch();
+	context.selectDecodeInputMode('digipin');
 	searches[0].callback([suggestion], 'OK');
 	searchBox.places_changed();
 	assert.equal(shown.length, 1);
 	assert.equal(code.value, '\\ Bangalore cat apple tomato /');
 	assert.equal(code.hidden, false);
 	assert.equal(place.hidden, true);
-	assert.equal(back.hidden, true);
+	assert.equal(container.dataset.inputMode, 'digipin');
+	assert.equal(code.placeholder, 'DIGIPIN');
 	assert.deepEqual(labels, ['Toro, Spain', 'Bangalore']);
+	context.selectDecodeInputMode('place');
+	assert.equal(searchBox.bounds, mapBounds);
+	context.selectDecodeInputMode('plus');
+	assert.equal(container.dataset.inputMode, 'plus');
+	assert.equal(code.placeholder, 'Plus Code');
+	context.selectDecodeInputMode('wolo');
+	assert.equal(code.placeholder, '\\ Wolo Code /');
+	assert.equal(code.value, '\\ Bangalore cat apple tomato /');
 });
 
 const point = { lat: 12.85, lng: 77.63 };

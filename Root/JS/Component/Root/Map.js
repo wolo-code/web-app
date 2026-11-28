@@ -633,7 +633,9 @@ function initMap() {
 		}
 	});
 	document.addEventListener('keydown', onMapSearchGlobalKeydown);
-	document.getElementById('decode_input').addEventListener('input', suggestWrapper);
+	document.getElementById('decode_input').addEventListener('input', function(event) {
+		if(decodeCodeInputMode === 'wolo') suggestWrapper(event);
+	});
 	if(typeof syncProceedButtons == 'function') {
 		document.getElementById('decode_input').addEventListener('input', syncProceedButtons);
 	}
@@ -748,7 +750,7 @@ function resolveLatLng(latLng) {
 }
 
 function showDecodeInputAltTip() {
-	if(typeof showNotification == 'function') {
+	if(decodeCodeInputMode === 'wolo' && typeof showNotification == 'function') {
 		showNotification(DECODE_INPUT_ALT_TIP_MESSAGE);
 	}
 }
@@ -905,7 +907,7 @@ function invalidCodeSearchMap() {
 
 function startDecodePlaceSearch(places, label, geometry) {
 	var input = document.getElementById('decode_place_input');
-	var bounds = geometry.viewport || new google.maps.Circle({center: geometry.location, radius: 15000}).getBounds();
+	var bounds = geometry ? geometry.viewport || new google.maps.Circle({center: geometry.location, radius: 15000}).getBounds() : map.getBounds();
 	if(!decodePlaceSearchBox) {
 		decodePlaceSearchBox = new places.SearchBox(input);
 		decodePlaceSearchBox.addListener('places_changed', function() {
@@ -915,15 +917,15 @@ function startDecodePlaceSearch(places, label, geometry) {
 		});
 	}
 	decodePlaceSearchBox.setBounds(bounds);
-	decodePlaceSearch = {bounds: bounds};
+	decodePlaceSearch = {bounds: bounds, label: label};
 	input.value = '';
 	input.hidden = false;
-	document.getElementById('decode_place_back').hidden = false;
 	document.getElementById('decode_input').hidden = true;
 	hideDecodeInputAltTip();
 	setDecodeCityStatus('');
-	renderDecodeCityLabel(label);
+	if(label) renderDecodeCityLabel(label);
 	syncDecodeCitySourceButtons();
+	syncDecodeInputMode();
 }
 
 function stopDecodePlaceSearch() {
@@ -934,11 +936,11 @@ function stopDecodePlaceSearch() {
 	input.blur();
 	input.value = '';
 	input.hidden = true;
-	document.getElementById('decode_place_back').hidden = true;
 	document.getElementById('decode_input').hidden = false;
 	renderDecodeCityLabel(decodeCityLabel, decodeCityLabelUnavailable);
 	syncDecodeCitySourceButtons();
 	syncProceedButtons();
+	syncDecodeInputMode();
 }
 
 function submitDecodePlaceSearch() {

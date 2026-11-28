@@ -349,7 +349,7 @@ html.dark-mode .decode :is(#decode_input, #decode_place_input) {
 	color: #d0d0d0;
 }
 
-html.dark-mode .decode #decode_place_input:focus {
+html.dark-mode .decode :is(#decode_input, #decode_place_input):focus-visible {
 	border-bottom-color: #69b7cf;
 }
 

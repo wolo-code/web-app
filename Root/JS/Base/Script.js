@@ -3,6 +3,9 @@ var clickHandler;
 var map;
 var pendingExceptionLogs = [];
 var EXCEPTION_RELOAD_ATTEMPTED_KEY = 'wolo_exception_reload_attempted';
+var EXCEPTION_RELOAD_DELAY_MS = 5000;
+var exceptionReloadTimer = null;
+var cacheReloadInProgress = false;
 
 function getGooglePlacesLibrary() {
 	if(typeof google == 'object' && google.maps && google.maps.places)
@@ -61,8 +64,6 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 		initExceptionMessageControls();
 		flushExceptionPrompt();
-		if(!pendingExceptionLogs.length)
-			clearExceptionReloadAttempt();
 	}
 	catch(error) {
 		showErrorPrompt(error);
@@ -80,8 +81,12 @@ function initExceptionMessageControls() {
 		return;
 
 	continueButton.addEventListener('click', hideExceptionMessage);
-	if(reloadButton)
-		reloadButton.addEventListener('click', clearCacheAndReload);
+	if(reloadButton) {
+		reloadButton.addEventListener('click', function() {
+			setExceptionReloadAttempted();
+			clearCacheAndReload();
+		});
+	}
 	if(copyButton)
 		copyButton.addEventListener('click', copyExceptionLog);
 	if(title && typeof addLongpressListener == 'function')
@@ -100,17 +105,55 @@ function copyExceptionLog() {
 }
 
 function setExceptionReloadAttempted() {
-	if(typeof sessionStorage != 'undefined')
+	try {
 		sessionStorage.setItem(EXCEPTION_RELOAD_ATTEMPTED_KEY, '1');
+		return true;
+	}
+	catch(error) {
+		return false;
+	}
 }
 
 function hadExceptionReloadAttempt() {
-	return typeof sessionStorage != 'undefined' && sessionStorage.getItem(EXCEPTION_RELOAD_ATTEMPTED_KEY) === '1';
+	try {
+		return sessionStorage.getItem(EXCEPTION_RELOAD_ATTEMPTED_KEY) === '1';
+	}
+	catch(error) {
+		return null;
+	}
 }
 
-function clearExceptionReloadAttempt() {
-	if(typeof sessionStorage != 'undefined')
-		sessionStorage.removeItem(EXCEPTION_RELOAD_ATTEMPTED_KEY);
+function stopExceptionReloadCountdown() {
+	clearTimeout(exceptionReloadTimer);
+	exceptionReloadTimer = null;
+	var countdown = document.getElementById('exception_reload_countdown');
+	if(countdown) countdown.classList.add('hide');
+}
+
+function startExceptionReloadCountdown(message) {
+	var countdown = document.getElementById('exception_reload_countdown');
+	if(!countdown || message.classList.contains('hide') || cacheReloadInProgress ||
+		exceptionReloadTimer !== null || hadExceptionReloadAttempt() !== false)
+		return;
+
+	var reloadAt = Date.now() + EXCEPTION_RELOAD_DELAY_MS;
+	countdown.classList.remove('hide');
+	function updateCountdown() {
+		if(message.classList.contains('hide') || hadExceptionReloadAttempt() !== false) {
+			stopExceptionReloadCountdown();
+			return;
+		}
+		var remaining = reloadAt - Date.now();
+		if(remaining <= 0) {
+			stopExceptionReloadCountdown();
+			if(setExceptionReloadAttempted()) clearCacheAndReload();
+			return;
+		}
+		var seconds = Math.ceil(remaining / 1000);
+		countdown.textContent = 'Clearing cache and reloading in ' + seconds + (seconds === 1 ? ' second' : ' seconds');
+		exceptionReloadTimer = setTimeout(updateCountdown, Math.min(1000, remaining));
+	}
+	updateCountdown();
 }
 
 function syncExceptionSupportVisibility() {
@@ -126,11 +169,14 @@ function syncExceptionSupportVisibility() {
 }
 
 function clearCacheAndReload() {
-	setExceptionReloadAttempted();
+	if(cacheReloadInProgress) return;
+	cacheReloadInProgress = true;
+	stopExceptionReloadCountdown();
 	var reload = function() {
-		if (typeof sessionStorage != 'undefined') {
+		try {
 			sessionStorage.wolo_sw_reloading = '1';
 		}
+		catch(error) {}
 		var url = new URL(window.location.href);
 		url.searchParams.set('_reload', String(Date.now()));
 		window.location.replace(url.toString());
@@ -295,6 +341,8 @@ function showExceptionMessage(log) {
 	initExceptionMessageControls();
 	syncExceptionSupportVisibility();
 	logNode.textContent = log;
+	if(message.classList.contains('exception_log_open') && !message.classList.contains('hide'))
+		return;
 	if(logFrame)
 		logFrame.classList.add('hide');
 	controls.classList.remove('hide');
@@ -308,12 +356,14 @@ function showExceptionMessage(log) {
 		removeClassIfPresent(document.getElementById('overlay'), 'hide');
 		removeClassIfPresent(message, 'hide');
 	}
+	startExceptionReloadCountdown(message);
 }
 
 function hideExceptionMessage() {
 	var message = document.getElementById('exception_message');
 
 	pendingExceptionLogs = [];
+	stopExceptionReloadCountdown();
 	if(message)
 		message.classList.remove('exception_log_open');
 	if(typeof hideOverlay == 'function')
@@ -334,6 +384,7 @@ function showExceptionLog() {
 	if(!log || !controls)
 		return;
 
+	stopExceptionReloadCountdown();
 	if(logFrame)
 		logFrame.classList.remove('hide');
 	controls.classList.add('hide');

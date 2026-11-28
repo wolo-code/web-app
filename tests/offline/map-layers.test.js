@@ -854,6 +854,7 @@ test('unexpected error dialog uses equal-width actions without an info toggle', 
 	assert.match(exceptionHtml, /Oops an error occured!/);
 	assert.match(exceptionHtml, /includeSVG\('', 'Warning'\)/);
 	assert.match(exceptionHtml, /id='exception_message_title'/);
+	assert.match(exceptionHtml, /id='exception_reload_countdown'[^>]*role='timer'/);
 	assert.match(exceptionHtml, /You may contact our support team\./);
 	assert.match(exceptionHtml, /class='exception_support_copy hide'/);
 	assert.match(exceptionHtml, /renderMailLink\('support', 'wolo\.codes'/);
@@ -876,12 +877,11 @@ test('unexpected error dialog uses equal-width actions without an info toggle', 
 	assert.match(baseScript, /exception_dev_controls/);
 	assert.match(baseScript, /wolo_exception_reload_attempted/);
 	assert.match(baseScript, /function setExceptionReloadAttempted/);
-	assert.match(baseScript, /function clearExceptionReloadAttempt/);
+	assert.match(baseScript, /function startExceptionReloadCountdown/);
 	assert.match(baseScript, /syncExceptionSupportVisibility/);
 	assert.match(baseScript, /function copyExceptionLog/);
 	assert.match(baseScript, /copyButton\.addEventListener\('click', copyExceptionLog\)/);
 	assert.match(baseScript, /setExceptionReloadAttempted\(\);/);
-	assert.match(baseScript, /if\(!pendingExceptionLogs\.length\)\s+clearExceptionReloadAttempt\(\);/);
 	const mailJs = read('Root/JS/Base/Mail.js');
 	assert.match(mailJs, /function revealMailLink/);
 	assert.match(mailJs, /function bindMailLinks/);

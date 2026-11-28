@@ -646,8 +646,6 @@ function initMap() {
 		if(!event.repeat)
 			decode_input_from_form_external();
 	});
-	document.getElementById('decode_input').addEventListener('focus', showDecodeInputAltTip);
-	document.getElementById('decode_input').addEventListener('blur', hideDecodeInputAltTip);
 	if(typeof syncProceedButtons == 'function') {
 		syncProceedButtons();
 	}
@@ -747,21 +745,6 @@ function beginDecode(code, scannedMetadata, options) {
 
 function resolveLatLng(latLng) {
 	return {'lat':latLng.lat(), 'lng':latLng.lng()};
-}
-
-function showDecodeInputAltTip() {
-	if(decodeCodeInputMode === 'wolo' && typeof showNotification == 'function') {
-		showNotification(DECODE_INPUT_ALT_TIP_MESSAGE);
-	}
-}
-
-function hideDecodeInputAltTip() {
-	if(typeof hideNotication != 'function' || !notification_bottom) {
-		return;
-	}
-	if(notification_bottom.innerHTML === DECODE_INPUT_ALT_TIP_MESSAGE) {
-		hideNotication();
-	}
 }
 
 function execDecode(code, decodeMarker, allowDetectedCity) {
@@ -921,7 +904,6 @@ function startDecodePlaceSearch(places, label, geometry) {
 	input.value = '';
 	input.hidden = false;
 	document.getElementById('decode_input').hidden = true;
-	hideDecodeInputAltTip();
 	setDecodeCityStatus('');
 	if(label) renderDecodeCityLabel(label);
 	syncDecodeCitySourceButtons();

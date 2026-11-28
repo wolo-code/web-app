@@ -268,10 +268,6 @@ html.dark-mode .decode_city_history_remove:hover {
 	min-height: 44px;
 }
 
-html.dark-mode .city_region_picker .city_region_tabs > button {
-	background: transparent;
-}
-
 .city_region_picker .city_region_tabs > button:focus-visible {
 	outline: 2px solid #69b7cf;
 	outline-offset: -2px;

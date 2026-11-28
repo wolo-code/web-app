@@ -41,7 +41,6 @@ function selectDecodeInputMode(mode) {
 	input.placeholder = mode === 'wolo' ? '\\ Wolo Code /' : label;
 	input.setAttribute('aria-label', label);
 	document.getElementById('decode_input_suggestion_result').textContent = '';
-	hideDecodeInputAltTip();
 	syncDecodeInputMode();
 	resizeInput.call(input);
 	input.focus();

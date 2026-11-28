@@ -39,6 +39,13 @@
 		</li>
 	</ul>
 
+	<section id='info_supported_languages' aria-labelledby='info_supported_languages_heading'>
+		<h2 id='info_supported_languages_heading'>Supported languages</h2>
+		<ul>
+			<li>English</li>
+		</ul>
+	</section>
+
 	<div class='message_dialog_control_container'>
 		<div class='message_dialog_control'>
 			<button id='info_full_close_button' class='button_highlight' type='button'><span class='indicator'><span class='image'><?php includeSVG('', 'Back'); ?></span></span></button>

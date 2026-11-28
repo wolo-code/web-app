@@ -327,6 +327,10 @@ html.dark-mode .city_region_tabs > span {
 	color: #a0a0a0;
 }
 
+html.dark-mode .city_region_tabs > button {
+	background: transparent;
+}
+
 html.dark-mode .city_region_tabs > button[aria-selected='true'] {
 	color: #69b7cf;
 }

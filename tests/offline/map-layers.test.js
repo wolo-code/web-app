@@ -541,14 +541,13 @@ test('map infowindow scrolls overflowing content with hidden scrollbars', () => 
 	assert.doesNotMatch(infoWindowCss, /@media[^{]*max-width:\s*320px[^{]*max-height:\s*360px/);
 });
 
-test('unrecognized-code dialog and decode input tip are wired', () => {
+test('unrecognized-code dialog is wired without a focus tip in the input', () => {
 	const index = read('root/HTML/Component/Root/Index.php');
 	const fragment = read('Root/HTML/Fragment/Invalid_code.php');
 	const mapJs = read('Root/JS/Component/Root/Map.js');
 	const notificationJs = read('Root/JS/Notification.js');
 	assert.match(index, /Invalid_code\.php/);
-	assert.match(mapJs, /showDecodeInputAltTip/);
-	assert.match(mapJs, /DECODE_INPUT_ALT_TIP_MESSAGE/);
+	assert.doesNotMatch(mapJs, /showDecodeInputAltTip/);
 	assert.match(notificationJs, /fadeOutNotification/);
 	assert.match(fragment, /class="invalid_code_actions"/);
 	assert.match(fragment, /invalid_code_correct/);

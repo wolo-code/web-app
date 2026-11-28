@@ -76,7 +76,7 @@ test('city search biases suggestions and Go, preserves the code draft, and ignor
 		isDecodeView: () => true, isOfflineMode: () => false,
 		getVisibleOverlayDialog: () => null,
 		getGooglePlacesLibrary: () => places, getSearchBoxPlaceList: box => box.getPlaces(),
-		hideDecodeInputAltTip() {}, setDecodeCityStatus() {}, syncProceedButtons() {}, syncDecodeCitySourceButtons() {},
+		setDecodeCityStatus() {}, syncProceedButtons() {}, syncDecodeCitySourceButtons() {},
 		resizeInput() {}, selected_decode_city: null, detectedDecodeCity: null,
 		decodeCityLabel: 'Bangalore', decodeCityLabelUnavailable: false,
 		renderDecodeCityLabel: label => labels.push(label)

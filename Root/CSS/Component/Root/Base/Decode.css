@@ -622,7 +622,7 @@ body #decode_input_mode_button {
 	height: 44px;
 	padding: 0;
 	border: 0;
-	border-radius: 8px;
+	border-radius: 50%;
 	background: transparent;
 	color: #35657a;
 	cursor: pointer;
@@ -667,7 +667,7 @@ html.dark-mode #decode_input_mode_picker {
 	height: 44px;
 	padding: 0;
 	border: 0;
-	border-radius: 7px;
+	border-radius: 50%;
 	background: transparent;
 	color: inherit;
 	cursor: pointer;
@@ -679,7 +679,7 @@ html.dark-mode #decode_input_mode_picker > button {
 
 #decode_input_mode_button:is(:hover, [aria-expanded='true']),
 #decode_input_mode_picker > button:is(:hover, [aria-pressed='true']) {
-	background: rgb(105 183 207 / 20%);
+	background: rgb(105 183 207 / 9%);
 }
 
 #decode_input_mode_control button:focus-visible {

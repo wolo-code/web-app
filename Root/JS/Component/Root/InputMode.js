@@ -11,7 +11,7 @@ function syncDecodeInputMode() {
 		option.setAttribute('aria-pressed', String(selected));
 		if(selected) {
 			button.querySelector('use').setAttribute('href', '#input-mode-' + mode);
-			button.title = 'Input mode (' + option.textContent.trim() + ')';
+			button.title = 'Input mode (' + option.getAttribute('aria-label') + ')';
 			button.setAttribute('aria-label', button.title);
 		}
 	}

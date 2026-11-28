@@ -46,9 +46,13 @@ test('city search biases suggestions and Go, preserves the code draft, and ignor
 	const code = {value: '\\ Bangalore cat apple tomato /', hidden: false, setAttribute() {}, focus() {}};
 	const place = {value: '', hidden: true, blur() {}, focus() {}};
 	const container = {dataset: {}};
+	const options = Object.entries({wolo: 'Wolo Code', place: 'Place Search', digipin: 'DIGIPIN', plus: 'Plus Code'}).map(([mode, label]) => ({
+		dataset: {inputMode: mode}, getAttribute: () => label, setAttribute() {}
+	}));
+	const modeButton = {querySelector: () => ({setAttribute() {}}), setAttribute() {}};
 	const nodes = {
 		decode_input: code, decode_place_input: place,
-		decode_input_mode_control: {querySelectorAll: () => []},
+		decode_input_mode_control: {querySelectorAll: () => options}, decode_input_mode_button: modeButton,
 		decode_input_container: container, decode_input_suggestion_result: {textContent: ''}
 	};
 	const viewport = {north: 1, south: -1, east: 2, west: -2};
@@ -86,6 +90,7 @@ test('city search biases suggestions and Go, preserves the code draft, and ignor
 	assert.equal(code.hidden, true);
 	assert.equal(place.hidden, false);
 	assert.equal(container.dataset.inputMode, 'place');
+	assert.equal(modeButton.title, 'Input mode (Place Search)');
 	place.value = 'Station';
 	searchBox.places_changed();
 	assert.deepEqual(shown, [{results: [suggestion], query: 'Station'}]);
@@ -101,6 +106,7 @@ test('city search biases suggestions and Go, preserves the code draft, and ignor
 	assert.equal(place.hidden, true);
 	assert.equal(container.dataset.inputMode, 'digipin');
 	assert.equal(code.placeholder, 'DIGIPIN');
+	assert.equal(modeButton.title, 'Input mode (DIGIPIN)');
 	assert.deepEqual(labels, ['Toro, Spain', 'Bangalore']);
 	context.selectDecodeInputMode('place');
 	assert.equal(searchBox.bounds, mapBounds);

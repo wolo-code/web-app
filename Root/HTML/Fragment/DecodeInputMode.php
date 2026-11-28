@@ -10,9 +10,8 @@
 	</button>
 	<div id='decode_input_mode_picker' role='group' aria-label='Input modes' hidden>
 		<?php foreach(['wolo' => 'Wolo Code', 'place' => 'Place Search', 'digipin' => 'DIGIPIN', 'plus' => 'Plus Code'] as $mode => $label) { ?>
-			<button type='button' data-input-mode='<?= $mode ?>' aria-pressed='<?= $mode === 'wolo' ? 'true' : 'false' ?>'>
+			<button type='button' data-input-mode='<?= $mode ?>' aria-label='<?= $label ?>' title='<?= $label ?>' aria-pressed='<?= $mode === 'wolo' ? 'true' : 'false' ?>'>
 				<svg aria-hidden='true'><use href='#input-mode-<?= $mode ?>'/></svg>
-				<span><?= $label ?></span>
 			</button>
 		<?php } ?>
 	</div>

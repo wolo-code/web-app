@@ -499,6 +499,14 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 	margin-inline: auto;
 }
 
+#decode_input_field {
+	display: flex;
+	align-items: flex-end;
+	min-width: 0;
+	max-width: calc(100% - 46px);
+	border-bottom: 1px solid #8e8e8e;
+}
+
 .decode :is(#decode_input, #decode_place_input), #decode_input_shadow {
 	font-family: Roboto, Arial, sans-serif;
 	font-size: 1.38em;
@@ -534,10 +542,9 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 	min-height: 43px;
 	max-height: 112px;
 	min-width: min(262px, calc(100vw - 108px));
-	max-width: calc(100% - 92px);
+	max-width: calc(100% - 44px);
 	width: 278px;
 	background-color: transparent;
-	border-bottom: 1px solid #8e8e8e;
 	overflow: hidden;
 	resize: none;
 	vertical-align: bottom;
@@ -565,10 +572,9 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 	width: 312px;
 }
 
-.decode :is(#decode_input, #decode_place_input):focus-visible {
+.decode #decode_input_field:has(:is(#decode_input, #decode_place_input):focus-visible) {
 	border-bottom-color: #69b7cf;
 	box-shadow: 0 1px #69b7cf;
-	outline: none;
 }
 
 #decode_input_container[data-input-mode]:not([data-input-mode='wolo']) #decode_input_suggestion_result > * {
@@ -642,9 +648,8 @@ html.dark-mode #decode_input_mode_button {
 	inset-block-start: calc(100% + 6px);
 	inset-inline-start: 0;
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(2, 44px);
 	gap: 4px;
-	width: 180px;
 	padding: 6px;
 	border: 1px solid rgb(105 183 207 / 45%);
 	border-radius: 12px;
@@ -658,15 +663,13 @@ html.dark-mode #decode_input_mode_picker {
 
 #decode_input_mode_picker > button {
 	display: grid;
-	justify-items: center;
-	gap: 4px;
-	padding: 8px 4px;
+	place-items: center;
+	height: 44px;
+	padding: 0;
 	border: 0;
 	border-radius: 7px;
 	background: transparent;
 	color: inherit;
-	font: 0.8125rem Roboto, Arial, sans-serif;
-	white-space: nowrap;
 	cursor: pointer;
 }
 

@@ -87,9 +87,11 @@
 		</div>
 		<div id='decode_input_suggestion_result' class='suggestion_result' data-input='decode_input' data-resize_input='true'></div>
 		<div id='decode_input_row'>
-			<?php require '../../HTML/Fragment/DecodeInputMode.php'; ?>
-			<textarea id='decode_input' data-suggest='decode_input_suggestion_result' rows='1' placeholder="\ Wolo Code /" aria-label='Wolo Code' autocomplete='off'></textarea>
-			<input id='decode_place_input' type='text' placeholder='Search for a place' aria-label='Search for a place' autocomplete='off' enterkeyhint='search' hidden>
+			<div id='decode_input_field'>
+				<?php require '../../HTML/Fragment/DecodeInputMode.php'; ?>
+				<textarea id='decode_input' data-suggest='decode_input_suggestion_result' rows='1' placeholder="\ Wolo Code /" aria-label='Wolo Code' autocomplete='off'></textarea>
+				<input id='decode_place_input' type='text' placeholder='Search for a place' aria-label='Search for a place' autocomplete='off' enterkeyhint='search' hidden>
+			</div>
 			<button id='decode_input_button' class='control' type='button' tabindex='4' title='Go' aria-label='Go' aria-describedby='decode_city_status'>
 				<span class='image'><?php includeSVG('', 'Proceed'); ?></span>
 				<span class='decode_icon_caption' aria-hidden='true'>Go</span>

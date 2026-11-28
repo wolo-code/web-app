@@ -303,6 +303,30 @@ html.dark-mode .suggestion_result > div {
 	color: #69b7cf;
 }
 
+html.dark-mode .pac-container {
+	background-color: #222244;
+	border-color: #494965;
+	color-scheme: dark;
+}
+
+html.dark-mode .pac-item {
+	border-color: #494965;
+	color: #b8b8ce;
+}
+
+html.dark-mode .pac-item-query {
+	color: #f2f2f8;
+}
+
+html.dark-mode .pac-item:is(:hover, .pac-item-selected) {
+	background-color: #363657;
+}
+
+/* The SDK supplies a logo for light backgrounds in this footer. */
+html.dark-mode .pac-container.pac-logo::after {
+	background-color: #fff;
+}
+
 html.dark-mode body .decode_city_source_button {
 	background: rgb(34 34 68 / 70%);
 	color: #9a9a9a;
@@ -345,12 +369,11 @@ html.dark-mode #decode_input_button {
 }
 
 html.dark-mode .decode :is(#decode_input, #decode_place_input) {
-	border-bottom-color: #555;
 	color: #d0d0d0;
 }
 
-html.dark-mode .decode :is(#decode_input, #decode_place_input):focus-visible {
-	border-bottom-color: #69b7cf;
+html.dark-mode #decode_input_field {
+	border-bottom-color: #666;
 }
 
 html.dark-mode .action_menu_item svg,

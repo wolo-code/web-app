@@ -41,7 +41,7 @@
 
 	<section id='info_supported_languages' aria-labelledby='info_supported_languages_heading'>
 		<h2 id='info_supported_languages_heading'>Supported languages</h2>
-		<ul>
+		<ul role='list'>
 			<li>English</li>
 		</ul>
 	</section>

@@ -260,7 +260,8 @@ Overlay Layer dismissal safely handles a missing dialog or no visible dialog, so
 | Three-word explanation | Info Three Words Explanation | second ordered-list item inside `#info_full` | Address Parts Explanation | Explains that the last three words specify where in the city and come from the word list. |
 | Word list link | Info Word List Link | `https://wcodes.org/wordlist` link | Inside Three-word explanation | Opens the limited list of 1,024 words. |
 | Steps section | Info Steps Section | `#info_full h2` and following `ul` | Lower part of Info Full View | Explains entering a Wolo Code, switching map modes, searching, pointing, or using current location. |
-| Language list | Supported Languages | `#info_supported_languages` | Below **Info Steps Section** | Lists English, the current language of the web interface and Wolo Code word list. Remains visible across both format tabs. |
+| Language list | Supported Languages | `#info_supported_languages` | Below **Info Steps Section** | Remains visible across both format tabs and presents supported languages as **Supported Language Tags**. |
+| Language tags | Supported Language Tags | `#info_supported_languages li` | Under the **Supported Languages** heading | Subtle, rounded labels with a light tint in both themes. English is the current language of the web interface and Wolo Code word list. |
 | Full view back control | Info Full Back Button | `#info_full_close_button` | Bottom of Info Full View | Closes the Info modal and restores full-info state for next open. |
 | About link | Info About Link | `#wolo_about` | Bottom of Info Full View | Opens the Wolo Code about page. |
 | Links view | Info Links View | `#info_links` | Main body when links view is active | Shows about, terms, privacy, contact (`support@wolo.codes`, crawl-proof), source, social, app, and map/data credits. Does not show **show guide**, a version number, or an updated timestamp. |

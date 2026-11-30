@@ -633,6 +633,7 @@ html.dark-mode #decode_input_mode_button {
 	--mode-arc-start: -54deg;
 	--mode-arc-step: 36deg;
 	--mode-arc-radius: 80px;
+	--mode-segment-inset: 36%;
 	--mode-option-background: #fff;
 	--mode-option-highlight: #e4f2f6;
 	--mode-option-color: #35657a;
@@ -660,20 +661,45 @@ html.dark-mode #decode_input_mode_picker {
 	--mode-option-index: 0;
 	--mode-option-angle: calc(var(--mode-arc-start) + var(--mode-option-index) * var(--mode-arc-step));
 	--mode-option-delay: calc(var(--mode-option-index) * 35ms);
+	--mode-segment-background: rgb(105 183 207 / 18%);
 	position: absolute;
 	inset: 0;
 	display: grid;
-	place-items: center;
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
-	background: var(--mode-option-background);
-	box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+	background: transparent;
 	color: var(--mode-option-color);
 	cursor: pointer;
 	opacity: 0;
+	overflow: visible;
 	transform: translate(0, 0) scale(.86);
 	transition: opacity 160ms ease, transform 160ms ease;
+}
+
+#decode_input_mode_picker > button::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 42px;
+	height: calc(var(--mode-arc-radius) - 28px);
+	clip-path: polygon(0 0, 100% 0, calc(100% - var(--mode-segment-inset)) 100%, var(--mode-segment-inset) 100%);
+	background: var(--mode-segment-background);
+	transform-origin: 0 0;
+	transform: rotate(var(--mode-option-angle)) translate(-50%, 5px) scaleY(0);
+	transition: transform 160ms ease;
+}
+
+.decode_input_mode_option_icon {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	background: var(--mode-option-background);
+	box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
 }
 
 #decode_input_mode_picker > button:nth-child(2) {
@@ -695,15 +721,29 @@ html.dark-mode #decode_input_mode_picker {
 	transition-delay: var(--mode-option-delay);
 }
 
+#decode_input_mode_button[aria-expanded='true'] + #decode_input_mode_picker > button::before {
+	transform: rotate(var(--mode-option-angle)) translate(-50%, 5px) scaleY(1);
+	transition-delay: var(--mode-option-delay);
+}
+
 #decode_input_mode_button:is(:hover, [aria-expanded='true']) {
 	background: rgb(105 183 207 / 9%);
 }
 
-#decode_input_mode_picker > button:is(:hover, [aria-pressed='true']) {
+#decode_input_mode_picker > button:is(:hover, :focus-visible, [aria-pressed='true']) {
+	--mode-segment-background: rgb(105 183 207 / 36%);
+}
+
+#decode_input_mode_picker > button:is(:hover, :focus-visible, [aria-pressed='true']) > .decode_input_mode_option_icon {
 	background: var(--mode-option-highlight);
 }
 
-#decode_input_mode_control button:focus-visible {
+#decode_input_mode_picker > button:focus-visible {
+	outline: none;
+}
+
+#decode_input_mode_button:focus-visible,
+#decode_input_mode_picker > button:focus-visible > .decode_input_mode_option_icon {
 	outline: 2px solid #69b7cf;
 	outline-offset: -2px;
 }
@@ -713,12 +753,14 @@ html.dark-mode #decode_input_mode_picker {
 		--mode-arc-start: 0deg;
 		--mode-arc-step: 22.5deg;
 		--mode-arc-radius: 124px;
+		--mode-segment-inset: 40%;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	#decode_input_mode_picker,
-	#decode_input_mode_picker > button {
+	#decode_input_mode_picker > button,
+	#decode_input_mode_picker > button::before {
 		transition: none;
 	}
 }

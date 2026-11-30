@@ -1,0 +1,30 @@
+name: Trigger cloud bake and publish
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'Root/Config/Vars.tsv'
+      - 'tests/**'
+      - '.github/**'
+
+jobs:
+  dispatch_publish:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.WOLO_PUBLISH_TOKEN != '' }}
+    steps:
+      - name: Dispatch bake-and-publish on wolo-code/web-public
+        run: |
+          if [[ "$HAS_TOKEN" != "true" ]]; then
+            echo "WOLO_PUBLISH_TOKEN secret is not set; skipping automatic dispatch to wolo-code/web-public."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.WOLO_PUBLISH_TOKEN }}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/wolo-code/web-public/dispatches \
+            -d '{"event_type":"source-updated","client_payload":{"mode":"prod","source":"wolo-code/web-app"}}'

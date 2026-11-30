@@ -591,8 +591,15 @@ body:not(.decode).decode-icon-guide #map_camera_label {
 }
 
 #decode_input_mode_control {
+	--mode-accent: 105 183 207;
+	--mode-icon-color: #35657a;
+	--mode-icon-on-accent: #222244;
 	position: relative;
 	flex: 0 0 44px;
+}
+
+html.dark-mode #decode_input_mode_control {
+	--mode-icon-color: rgb(var(--mode-accent));
 }
 
 .decode_input_mode_symbols {
@@ -611,12 +618,8 @@ body #decode_input_mode_button {
 	border: 0;
 	border-radius: 50%;
 	background: transparent;
-	color: #35657a;
+	color: var(--mode-icon-color);
 	cursor: pointer;
-}
-
-html.dark-mode #decode_input_mode_button {
-	color: #a5cbd8;
 }
 
 #decode_input_mode_control button svg {
@@ -635,8 +638,6 @@ html.dark-mode #decode_input_mode_button {
 	--mode-arc-radius: 80px;
 	--mode-segment-inset: 36%;
 	--mode-option-background: #fff;
-	--mode-option-highlight: #e4f2f6;
-	--mode-option-color: #35657a;
 	position: absolute;
 	z-index: 3;
 	inset: 0;
@@ -647,8 +648,6 @@ html.dark-mode #decode_input_mode_button {
 
 html.dark-mode #decode_input_mode_picker {
 	--mode-option-background: #222244;
-	--mode-option-highlight: #344661;
-	--mode-option-color: #f2f2f8;
 }
 
 #decode_input_mode_button[aria-expanded='true'] + #decode_input_mode_picker {
@@ -661,7 +660,7 @@ html.dark-mode #decode_input_mode_picker {
 	--mode-option-index: 0;
 	--mode-option-angle: calc(var(--mode-arc-start) + var(--mode-option-index) * var(--mode-arc-step));
 	--mode-option-delay: calc(var(--mode-option-index) * 35ms);
-	--mode-segment-background: rgb(105 183 207 / 18%);
+	--mode-segment-background: rgb(var(--mode-accent) / 18%);
 	position: absolute;
 	inset: 0;
 	display: grid;
@@ -669,7 +668,7 @@ html.dark-mode #decode_input_mode_picker {
 	border: 0;
 	border-radius: 50%;
 	background: transparent;
-	color: var(--mode-option-color);
+	color: var(--mode-icon-color);
 	cursor: pointer;
 	opacity: 0;
 	overflow: visible;
@@ -726,16 +725,18 @@ html.dark-mode #decode_input_mode_picker {
 	transition-delay: var(--mode-option-delay);
 }
 
-#decode_input_mode_button:is(:hover, [aria-expanded='true']) {
-	background: rgb(105 183 207 / 9%);
+#decode_input_mode_button:is(:hover, :focus-visible, [aria-expanded='true']) {
+	background: rgb(var(--mode-accent));
+	color: var(--mode-icon-on-accent);
 }
 
 #decode_input_mode_picker > button:is(:hover, :focus-visible, [aria-pressed='true']) {
-	--mode-segment-background: rgb(105 183 207 / 36%);
+	--mode-segment-background: rgb(var(--mode-accent) / 36%);
 }
 
 #decode_input_mode_picker > button:is(:hover, :focus-visible, [aria-pressed='true']) > .decode_input_mode_option_icon {
-	background: var(--mode-option-highlight);
+	background: rgb(var(--mode-accent));
+	color: var(--mode-icon-on-accent);
 }
 
 #decode_input_mode_picker > button:focus-visible {
@@ -744,7 +745,7 @@ html.dark-mode #decode_input_mode_picker {
 
 #decode_input_mode_button:focus-visible,
 #decode_input_mode_picker > button:focus-visible > .decode_input_mode_option_icon {
-	outline: 2px solid #69b7cf;
+	outline: 2px solid currentColor;
 	outline-offset: -2px;
 }
 

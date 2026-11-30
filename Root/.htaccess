@@ -10,7 +10,7 @@ RewriteRule ^(.+)/$ $1 [R=301]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{DOCUMENT_ROOT}/Files%{REQUEST_URI} -f
-RewriteRule ^(.+)$ files/$1 [L]
+RewriteRule ^(.+)$ Files/$1 [L]
 
 RewriteRule ^umb.js$ Modules/umb-wrapper/Script.php [L]
 RewriteRule ^svgs.js$ Framework/JS/SVGs.php [L]
@@ -22,7 +22,7 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^(.+)\.js$ Framework/JS/Component.php [L]
 
 RewriteRule ^manifest\.json$ /Framework/Files/Manifest.json.php [L]
-RewriteRule ^manifest-console\.json$ /Files/Manifest-console.json [L]
+RewriteRule ^manifest-console\.json$ /Files/manifest-console.json [L]
 
 rewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^(.+)$ $1/index.html [L]

@@ -319,11 +319,25 @@
 }
 
 html:not(.dark-mode) .city_region_tabs > button > span {
+	position: relative;
 	padding: 5px 9px;
 }
 
-html:not(.dark-mode) .city_region_tabs > button[aria-selected='true'] > span {
-	outline: 1px solid #69b7cf;
+html:not(.dark-mode) .city_region_tabs > button[aria-selected='true'] > span::after {
+	--corner-stroke: linear-gradient(currentColor, currentColor);
+	content: '';
+	position: absolute;
+	inset: -1px;
+	pointer-events: none;
+	background:
+		var(--corner-stroke) top left / 6px 1px no-repeat,
+		var(--corner-stroke) top left / 1px 6px no-repeat,
+		var(--corner-stroke) top right / 6px 1px no-repeat,
+		var(--corner-stroke) top right / 1px 6px no-repeat,
+		var(--corner-stroke) bottom left / 6px 1px no-repeat,
+		var(--corner-stroke) bottom left / 1px 6px no-repeat,
+		var(--corner-stroke) bottom right / 6px 1px no-repeat,
+		var(--corner-stroke) bottom right / 1px 6px no-repeat;
 }
 
 html.dark-mode .city_region_tabs > button,

@@ -318,11 +318,12 @@
 	text-align: left;
 }
 
+html:not(.dark-mode) .city_region_tabs > button > span {
+	padding: 5px 9px;
+}
+
 html:not(.dark-mode) .city_region_tabs > button[aria-selected='true'] > span {
-	background: #69b7cf;
-	border-radius: 3px;
-	box-shadow: 0 0 0 3px #69b7cf;
-	color: #fff;
+	outline: 1px solid #69b7cf;
 }
 
 html.dark-mode .city_region_tabs > button,

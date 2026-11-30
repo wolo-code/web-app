@@ -292,7 +292,7 @@
 
 .city_region_tabs > span {
 	flex: 0 0 auto;
-	color: #767676;
+	color: #69b7cf;
 }
 
 .city_region_tabs > button {
@@ -301,7 +301,7 @@
 	padding: 4px 10px;
 	border: 0;
 	background: transparent;
-	color: #767676;
+	color: #69b7cf;
 	font-weight: bold;
 	cursor: pointer;
 }
@@ -318,8 +318,11 @@
 	text-align: left;
 }
 
-.city_region_tabs > button[aria-selected='true'] {
-	color: #28768e;
+html:not(.dark-mode) .city_region_tabs > button[aria-selected='true'] > span {
+	background: #69b7cf;
+	border-radius: 3px;
+	box-shadow: 0 0 0 3px #69b7cf;
+	color: #fff;
 }
 
 html.dark-mode .city_region_tabs > button,

@@ -50,10 +50,6 @@
 		transform: translateX(-50%);
 	}
 
-	.decode.decode-icon-guide #decode_city_source_controls {
-		gap: 28px;
-	}
-
 	.decode_icon_caption {
 		font-size: 0.68em;
 		max-width: 68px;

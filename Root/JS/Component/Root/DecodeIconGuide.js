@@ -5,8 +5,6 @@ var DECODE_ICON_GUIDE_MAX_LAUNCHES = 2;
 var DECODE_ICON_GUIDE_HOLD_MS = getDecodeIconGuideHoldMs();
 var DECODE_ICON_GUIDE_FADE_MS = 400;
 var DECODE_ICON_GUIDE_DISMISS_GRACE_MS = 700;
-var DECODE_ICON_GUIDE_MIN_TOP = 56;
-var DECODE_ICON_GUIDE_STACK_GAP = 12;
 var MAP_INFOCARD_CALLOUT_START_GAP = 8;
 var MAP_INFOCARD_CALLOUT_END_GAP = 38;
 var MAP_ICON_GUIDE_REPLAY_HINT = "Hold Info to show the guide again";
@@ -23,8 +21,6 @@ var decodeIconGuideReady = false;
 var decodeIconGuideLaunchRecorded = false;
 var mapIconGuideVisitRecorded = false;
 var decodeIconGuideCameraTimer = null;
-var decodeIconGuidePinnedCaptions = [];
-var decodeIconGuideSearchHome = null;
 var decodeIconGuideReplayHint = false;
 var decodeIconGuideShownOnDecode = false;
 var decodeIconGuideAwaitingIntro = false;
@@ -183,149 +179,6 @@ function shouldHoldDecodeIconGuide() {
 	if(typeof isInfoIntroActive == 'function' && isInfoIntroActive())
 		return true;
 	return decodeIconGuideAwaitingIntro || isInfoIntroOpen() || isAppOverlayOpen();
-}
-
-function resetDecodeIconGuideOffset() {
-	var container = document.getElementById('decode_input_container');
-	if(container)
-		container.style.transform = '';
-}
-
-function getDecodeIconGuideTop(container) {
-	var top = container.getBoundingClientRect().top;
-	var nodes = container.querySelectorAll('.decode_city_source_button, .decode_icon_caption');
-	var i;
-	var rect;
-	for(i = 0; i < nodes.length; i++) {
-		rect = nodes[i].getBoundingClientRect();
-		if(rect.top < top)
-			top = rect.top;
-	}
-	return top;
-}
-
-function getDecodeIconGuideBottom(container) {
-	var bottom = container.getBoundingClientRect().bottom;
-	var captions = container.querySelectorAll('.decode_icon_caption');
-	var i;
-	var rect;
-	for(i = 0; i < captions.length; i++) {
-		rect = captions[i].getBoundingClientRect();
-		if(rect.bottom > bottom)
-			bottom = rect.bottom;
-	}
-	return bottom;
-}
-
-function getDecodeIconGuideMinTop() {
-	var minTop = DECODE_ICON_GUIDE_MIN_TOP;
-	var logo = document.getElementById('logo');
-	var account = document.getElementById('account');
-	var bottom;
-	if(logo) {
-		bottom = logo.getBoundingClientRect().bottom + 16;
-		if(bottom > minTop)
-			minTop = bottom;
-	}
-	if(account) {
-		bottom = account.getBoundingClientRect().bottom + 16;
-		if(bottom > minTop)
-			minTop = bottom;
-	}
-	return minTop;
-}
-
-function applyDecodeIconGuideOffset() {
-	var container = document.getElementById('decode_input_container');
-	var stack = document.getElementById('map_bottom_stack');
-	if(!container || !document.body.classList.contains('decode-icon-guide') || !document.body.classList.contains('decode')) {
-		resetDecodeIconGuideOffset();
-		return;
-	}
-	var stackTop = stack ? stack.getBoundingClientRect().top : window.innerHeight;
-	var overflow = getDecodeIconGuideBottom(container) + DECODE_ICON_GUIDE_STACK_GAP - stackTop;
-	if(overflow <= 0)
-		return;
-	var maxShift = getDecodeIconGuideTop(container) - getDecodeIconGuideMinTop();
-	if(maxShift < 0)
-		maxShift = 0;
-	var shift = overflow > maxShift ? maxShift : overflow;
-	if(shift > 0)
-		container.style.transform = 'translateY(' + (-shift) + 'px)';
-}
-
-function restorePinnedGuideCaptions() {
-	var i;
-	var item;
-	for(i = decodeIconGuidePinnedCaptions.length - 1; i >= 0; i--) {
-		item = decodeIconGuidePinnedCaptions[i];
-		if(item.next && item.next.parentNode === item.parent)
-			item.parent.insertBefore(item.el, item.next);
-		else if(item.parent)
-			item.parent.appendChild(item.el);
-		item.el.style.position = '';
-		item.el.style.left = '';
-		item.el.style.top = '';
-		item.el.style.right = '';
-		item.el.style.bottom = '';
-		item.el.style.transform = '';
-		item.el.style.zIndex = '';
-	}
-	decodeIconGuidePinnedCaptions = [];
-}
-
-function pinGuideCaptionAt(el, left, top, transform) {
-	var i;
-	var item = null;
-	if(!el)
-		return;
-	for(i = 0; i < decodeIconGuidePinnedCaptions.length; i++) {
-		if(decodeIconGuidePinnedCaptions[i].el === el) {
-			item = decodeIconGuidePinnedCaptions[i];
-			break;
-		}
-	}
-	if(!item) {
-		decodeIconGuidePinnedCaptions.push({ el: el, parent: el.parentNode, next: el.nextSibling });
-		document.body.appendChild(el);
-	}
-	else if(el.parentNode !== document.body)
-		document.body.appendChild(el);
-	el.style.position = 'fixed';
-	el.style.left = left + 'px';
-	el.style.top = top + 'px';
-	el.style.right = 'auto';
-	el.style.bottom = 'auto';
-	el.style.transform = transform || 'translateX(-50%)';
-	el.style.zIndex = '203';
-}
-
-function pinGuideCaption(el, target, above) {
-	var rect;
-	if(!el || !target)
-		return false;
-	rect = target.getBoundingClientRect();
-	if(rect.width < 8 || rect.height < 8 || rect.top < 0 || rect.bottom > window.innerHeight - 8)
-		return false;
-	if(above)
-		pinGuideCaptionAt(el, rect.left + rect.width / 2, rect.top - 23);
-	else
-		pinGuideCaptionAt(el, rect.left + rect.width / 2, rect.bottom + 6);
-	return true;
-}
-
-function pinGuideCaptionBeside(el, target, side) {
-	var rect;
-	if(!el || !target)
-		return false;
-	rect = target.getBoundingClientRect();
-	if(rect.width < 8 || rect.height < 8)
-		return false;
-	if(side === 'left')
-		pinGuideCaptionAt(el, rect.left - 8, rect.top + rect.height / 2, 'translate(-100%, -50%)');
-	else
-		pinGuideCaptionAt(el, rect.right + 8, rect.top + rect.height / 2, 'translateY(-50%)');
-	return true;
 }
 
 function clearMapInfocardGuideLines(svg) {
@@ -500,56 +353,6 @@ function layoutMapInfocardGuide() {
 	}
 }
 
-function restoreMapSearchBarStacking() {
-	var bar = document.getElementById('map_search_cluster') || document.getElementById('map_search_bar');
-	var home = decodeIconGuideSearchHome;
-	if(home && bar) {
-		if(home.next && home.next.parentNode === home.parent)
-			home.parent.insertBefore(bar, home.next);
-		else if(home.parent)
-			home.parent.appendChild(bar);
-		if(home.style == null)
-			bar.removeAttribute('style');
-		else
-			bar.setAttribute('style', home.style);
-	}
-	decodeIconGuideSearchHome = null;
-}
-
-function raiseMapSearchBarForGuide() {
-	var bar = document.getElementById('map_search_cluster') || document.getElementById('map_search_bar');
-	var style;
-	var guideLeft;
-	var guideTop;
-	if(!bar || document.body.classList.contains('decode') || !document.body.classList.contains('decode-icon-guide')) {
-		restoreMapSearchBarStacking();
-		return;
-	}
-	if(!decodeIconGuideSearchHome) {
-		style = window.getComputedStyle(bar);
-		guideLeft = parseFloat(style.marginLeft) || 0;
-		guideTop = parseFloat(style.marginTop) || 0;
-		if(guideTop <= 0)
-			return false;
-		decodeIconGuideSearchHome = {
-			parent: bar.parentNode,
-			next: bar.nextSibling,
-			style: bar.getAttribute('style'),
-			left: guideLeft,
-			top: guideTop
-		};
-		document.body.appendChild(bar);
-	}
-	else if(bar.parentNode !== document.body)
-		document.body.appendChild(bar);
-	bar.style.position = 'fixed';
-	bar.style.left = decodeIconGuideSearchHome.left + 'px';
-	bar.style.top = decodeIconGuideSearchHome.top + 'px';
-	bar.style.margin = '0';
-	bar.style.zIndex = '202';
-	return true;
-}
-
 function removeMapIconGuideDim() {
 	var dim = document.getElementById('map_icon_guide_dim');
 	if(dim && dim.parentNode)
@@ -576,30 +379,6 @@ function syncMapIconGuideDim() {
 		gmStyle.appendChild(dim);
 }
 
-function layoutMapSearchCaptions() {
-	var input;
-	var inputRect;
-	syncMapIconGuideDim();
-	raiseMapSearchBarForGuide();
-	layoutMapInfocardGuide();
-	if(document.body.classList.contains('decode') || !document.body.classList.contains('decode-icon-guide'))
-		return;
-	input = document.getElementById('pac-input');
-	pinGuideCaption(document.querySelector('.decode_icon_caption[data-guide-id="previous-city"]'), document.getElementById('map_city_history_toggle'));
-	pinGuideCaption(document.querySelector('.decode_icon_caption[data-guide-id="search"]'), input);
-	if(!pinGuideCaption(document.querySelector('.decode_icon_caption[data-guide-id="go"]'), document.getElementById('decode_button'))) {
-		inputRect = input && input.getBoundingClientRect();
-		if(inputRect && inputRect.width >= 8 && inputRect.top >= 0 && inputRect.top < window.innerHeight)
-			pinGuideCaptionAt(document.querySelector('.decode_icon_caption[data-guide-id="go"]'), inputRect.right - 22, inputRect.bottom + 6);
-	}
-	pinGuideCaptionBeside(document.querySelector('.decode_icon_caption[data-guide-id="dpad"]'), document.querySelector('#map gmp-internal-camera-control'), 'left');
-}
-
-function restoreMapSearchBarFromGuide() {
-	restorePinnedGuideCaptions();
-	restoreMapSearchBarStacking();
-}
-
 function unwatchMapCameraCaption() {
 	if(decodeIconGuideCameraTimer != null) {
 		clearTimeout(decodeIconGuideCameraTimer);
@@ -614,13 +393,12 @@ function watchMapCameraCaption() {
 		decodeIconGuideCameraTimer = null;
 		if(!decodeIconGuideVisible || document.body.classList.contains('decode') || document.body.classList.contains('decode-icon-guide-fade'))
 			return;
-		layoutMapCameraCaption();
-		layoutMapSearchCaptions();
+		layoutDecodeIconGuide();
 		tries++;
 		if(tries < 8)
 			decodeIconGuideCameraTimer = setTimeout(tick, 250);
 	}
-	tick();
+	decodeIconGuideCameraTimer = setTimeout(tick, 250);
 }
 
 function layoutMapCameraCaption() {
@@ -630,20 +408,16 @@ function layoutMapCameraCaption() {
 	var cameraClone;
 	if(!host)
 		return;
-	if(document.body.classList.contains('decode') || !document.body.classList.contains('decode-icon-guide')) {
-		host.removeAttribute('style');
+	host.hidden = true;
+	if(document.body.classList.contains('decode') || !document.body.classList.contains('decode-icon-guide'))
 		return;
-	}
 	camera = document.querySelector('#map gmp-internal-camera-control');
-	if(!camera) {
-		host.removeAttribute('style');
+	if(!camera)
 		return;
-	}
 	var rect = camera.getBoundingClientRect();
-	if(rect.width < 8 || rect.height < 8) {
-		host.removeAttribute('style');
+	if(rect.width < 8 || rect.height < 8)
 		return;
-	}
+	host.hidden = false;
 	cameraButton = camera.querySelector(':scope > button');
 	cameraClone = host.querySelector('.map_camera_guide_clone');
 	if(cameraButton) {
@@ -663,17 +437,9 @@ function layoutMapCameraCaption() {
 }
 
 function layoutDecodeIconGuide() {
-	layoutMapSearchCaptions();
-	var container = document.getElementById('decode_input_container');
-	if(!container || !document.body.classList.contains('decode-icon-guide') || !document.body.classList.contains('decode')) {
-		resetDecodeIconGuideOffset();
-		return;
-	}
-	container.style.transform = '';
-	if(window.requestAnimationFrame)
-		window.requestAnimationFrame(applyDecodeIconGuideOffset);
-	else
-		applyDecodeIconGuideOffset();
+	syncMapIconGuideDim();
+	layoutMapInfocardGuide();
+	layoutMapCameraCaption();
 }
 
 function clearDecodeIconGuideTimers() {
@@ -761,9 +527,7 @@ function hideDecodeIconGuide(fromFade) {
 	document.body.classList.remove('decode-icon-guide', 'decode-icon-guide-fade');
 	if(typeof syncDecodeCityHistoryControl == 'function')
 		syncDecodeCityHistoryControl();
-	resetDecodeIconGuideOffset();
 	unwatchMapCameraCaption();
-	restoreMapSearchBarFromGuide();
 	removeMapIconGuideDim();
 	layoutMapCameraCaption();
 	if(typeof scheduleFocusMapSearchInput == 'function')
@@ -827,8 +591,6 @@ function startDecodeIconGuide(force) {
 			blurInputsForIconGuide();
 			layoutDecodeIconGuide();
 			watchMapCameraCaption();
-			setTimeout(layoutDecodeIconGuide, 250);
-			setTimeout(layoutDecodeIconGuide, 700);
 			beginDecodeIconGuideTimers();
 			return;
 		}
@@ -844,8 +606,6 @@ function startDecodeIconGuide(force) {
 	blurInputsForIconGuide();
 	layoutDecodeIconGuide();
 	watchMapCameraCaption();
-	setTimeout(layoutDecodeIconGuide, 250);
-	setTimeout(layoutDecodeIconGuide, 700);
 	beginDecodeIconGuideTimers();
 }
 

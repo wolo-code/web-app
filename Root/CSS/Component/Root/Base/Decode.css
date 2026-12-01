@@ -43,7 +43,6 @@
 }
 
 .decode.decode-icon-guide #decode_input_container {
-	max-height: 210px;
 	z-index: 1;
 }
 
@@ -61,14 +60,6 @@ body.decode-icon-guide #logo {
 	z-index: 202;
 }
 
-body.decode-icon-guide #map_search_cluster,
-body.decode-icon-guide #map_search_bar,
-body.decode-icon-guide #map_search_field,
-body.decode-icon-guide #decode_button,
-body.decode-icon-guide #map .gmnoprint {
-	overflow: visible;
-}
-
 body.decode-icon-guide #map_search_cluster .decode_icon_caption,
 body.decode-icon-guide #map_search_bar .decode_icon_caption {
 	z-index: 203;
@@ -76,8 +67,6 @@ body.decode-icon-guide #map_search_bar .decode_icon_caption {
 
 body.decode-icon-guide #account {
 	overflow: visible;
-	position: absolute;
-	width: 42px;
 }
 
 #decode_icon_guide_scrim {
@@ -167,18 +156,12 @@ body.decode-icon-guide .decode_icon_caption {
 	transition: opacity 400ms ease;
 }
 
-.decode.decode-icon-guide #decode_city_context {
-	gap: 36px;
-	transform: translateY(-30px);
-}
-
-.decode.decode-icon-guide #decode_city_source_controls {
-	gap: 44px;
-}
-
 .decode.decode-icon-guide .decode_city_source_button {
 	overflow: visible;
-	position: relative;
+}
+
+#decode_city_source_controls .decode_icon_caption {
+	top: calc(100% + 4px);
 }
 
 #decode_input_button {
@@ -274,12 +257,6 @@ body.osm.decode-icon-guide:not(.decode) #map_icon_guide_dim {
 body.decode-icon-guide-fade #map_icon_guide_dim {
 	opacity: 0;
 	pointer-events: none;
-}
-
-body:not(.decode).decode-icon-guide #map .gm-bundled-control,
-body:not(.decode).decode-icon-guide #map gmp-internal-camera-control {
-	position: relative;
-	z-index: 1000001 !important;
 }
 
 #map_icon_guide_infocard {
@@ -407,11 +384,6 @@ html.dark-mode .map_icon_guide_callout_desc {
 	}
 }
 
-body:not(.decode).decode-icon-guide #map_search_cluster,
-body:not(.decode).decode-icon-guide #map_search_bar {
-	z-index: 202;
-}
-
 body:not(.decode).decode-icon-guide #map_city_history_toggle {
 	color: #69B7CF;
 }
@@ -452,8 +424,15 @@ body:not(.decode).decode-icon-guide #decode_button .proceed_button_shape {
 	position: absolute !important;
 }
 
-body:not(.decode).decode-icon-guide #map_camera_label {
+body:not(.decode).decode-icon-guide #map_camera_label:not([hidden]) {
 	display: block;
+}
+
+body.decode-icon-guide #map_camera_label .decode_chrome_caption {
+	left: auto;
+	right: calc(100% + 8px);
+	top: 50%;
+	transform: translateY(-50%);
 }
 
 #action_menu_info {

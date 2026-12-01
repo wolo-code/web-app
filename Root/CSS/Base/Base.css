@@ -215,7 +215,9 @@ body > #pac-input,
 	gap: 0;
 	margin: calc(26px + var(--app-safe-top)) 0 0 12px;
 	overflow: visible;
-	position: relative;
+	position: fixed;
+	top: 0;
+	left: 0;
 	z-index: 1;
 }
 

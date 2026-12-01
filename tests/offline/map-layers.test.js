@@ -725,7 +725,7 @@ test('Wolo Code Input View has first-launch icon captions', () => {
 	assert.match(decodeCss, /html\.dark-mode body\.decode-icon-guide:not\(\.osm\)/);
 	assert.match(decodeCss, /#map_icon_guide_dim \{[\s\S]*--app-background-wcode/);
 	assert.match(mapJs, /map_search_cluster/);
-	assert.match(mapJs, /ControlPosition\.TOP_LEFT\]\.push\(searchCluster\)/);
+	assert.doesNotMatch(mapJs, /ControlPosition\.TOP_LEFT/);
 	assert.match(decodeCss, /#map_search_cluster/);
 	assert.match(decodeCss, /#map_search_bar/);
 	assert.match(decodeCss, /#map_camera_label/);
@@ -737,14 +737,6 @@ test('Wolo Code Input View has first-launch icon captions', () => {
 	assert.match(cityJs, /function getDecodeCityHistoryToggles/);
 	assert.match(cityJs, /function focusSelectedDecodeCityOnMap/);
 	assert.match(scriptJs, /map_city_history_toggle/);
-	assert.match(guideJs, /function layoutMapSearchCaptions/);
-	assert.match(guideJs, /function raiseMapSearchBarForGuide/);
-	assert.match(guideJs, /document\.body\.appendChild\(bar\)/);
-	assert.match(guideJs, /style:\s*bar\.getAttribute\('style'\)/);
-	assert.match(guideJs, /bar\.setAttribute\('style', home\.style\)/);
-	assert.doesNotMatch(guideJs, /bar\.style\.removeProperty\('top'\)/);
-	assert.match(guideJs, /rect\.top < 0 \|\| rect\.bottom > window\.innerHeight - 8/);
-	assert.match(guideJs, /function pinGuideCaptionBeside/);
 	assert.match(guideJs, /map_icon_guide_dim/);
 	assert.match(guideJs, /function layoutMapInfocardGuide/);
 	assert.match(guideJs, /drawMapInfocardCalloutLine/);
@@ -758,8 +750,7 @@ test('Wolo Code Input View has first-launch icon captions', () => {
 	assert.match(decodeCss, /#map_icon_guide_infocard/);
 	assert.match(decodeCss, /\.map_icon_guide_callout_title/);
 	assert.match(decodeCss, /\.map_icon_guide_callout_desc/);
-	assert.match(decodeCss, /body:not\(\.decode\)\.decode-icon-guide #map_search_cluster/);
-	assert.match(decodeCss, /body:not\(\.decode\)\.decode-icon-guide #map_search_bar/);
+	assert.match(decodeCss, /body\.decode-icon-guide[^{}]*,[^{}]*#map_search_cluster,[^{}]*\{\s*z-index:\s*202/);
 	assert.match(decodeCss, /body:not\(\.decode\)\.decode-icon-guide #pac-input \{\s*opacity:\s*1;\s*\}/);
 	assert.match(decodeCss, /body\.decode-icon-guide #pac-input,\s*body\.decode-icon-guide :is\(#decode_input, #decode_place_input\) \{\s*caret-color:\s*transparent;\s*\}/);
 	assert.match(mapJs, /classList\.contains\('decode-icon-guide'\)/);
@@ -780,58 +771,45 @@ test('Wolo Code Input View has first-launch icon captions', () => {
 	assert.match(decodeNarrowCss, /max-width:\s*662px/);
 });
 
-test('Map Guide restores Google search positioning on wide and narrow layouts', () => {
-	const guideJs = read('Root/JS/Component/Root/DecodeIconGuide.js');
-	for(const originalStyle of [
-		'position: absolute; left: 0px; top: 0px;',
-		'position: absolute; left: 0px; top: 64px;'
-	]) {
-		let currentStyle = 'position: fixed; left: 12px; top: 90px; margin: 0px; z-index: 202;';
-		const parent = {
-			insertBefore(node) { node.parentNode = this; },
-			appendChild(node) { node.parentNode = this; }
-		};
-		const bar = {
-			parentNode: {},
-			removeAttribute(name) { if(name === 'style') currentStyle = null; },
-			setAttribute(name, value) { if(name === 'style') currentStyle = value; }
-		};
-		const context = {
-			document: { getElementById: id => id === 'map_search_cluster' ? bar : null },
-			window: {}
-		};
-		vm.runInNewContext(guideJs, context);
-		context.decodeIconGuideSearchHome = { parent, next: null, style: originalStyle };
-		context.restoreMapSearchBarStacking();
-		assert.equal(bar.parentNode, parent);
-		assert.equal(currentStyle, originalStyle);
-	}
+test('the map search cluster has a shared responsive position for the live map and guide', () => {
+	const baseCss = read('Root/CSS/Base/Base.css');
+	const narrowCss = read('Root/CSS/Base/Base_narrow.css');
+	const decodeCss = read('Root/CSS/Component/Root/Base/Decode.css');
+	assert.match(baseCss, /^#map_search_cluster \{[^}]*margin: calc\(26px \+ var\(--app-safe-top\)\)[^}]*position: fixed/gm);
+	assert.match(narrowCss, /#map_search_cluster \{[^}]*margin: calc\(90px \+ var\(--app-safe-top\)\)/);
+	assert.match(decodeCss, /@media \(min-width: 663px\) \{\s*body:not\(\.decode\) #map_search_cluster \{ margin-left: 48px/);
 });
 
-test('first Map Guide uses responsive CSS offsets instead of unsettled Google geometry', () => {
+test('opening and closing the guide leaves the map search and code input layout alone', () => {
 	const guideJs = read('Root/JS/Component/Root/DecodeIconGuide.js');
-	let appendCount = 0;
-	const originalParent = {};
-	const bar = {
-		parentNode: originalParent,
-		nextSibling: null,
-		style: {},
-		getAttribute: () => 'position: absolute; left: 0px; top: 0px;'
-	};
-	const context = {
-		document: {
-			body: { appendChild(node) { appendCount++; node.parentNode = this; } },
-			getElementById: id => id === 'map_search_cluster' ? bar : null
-		},
-		window: { getComputedStyle: () => ({ marginLeft: '8px', marginTop: '90px' }) },
-		setTimeout
-	};
-	context.document.body.classList = { contains: name => name === 'decode-icon-guide' };
-	vm.runInNewContext(guideJs, context);
-	assert.equal(context.raiseMapSearchBarForGuide(), true);
-	assert.equal(appendCount, 1);
-	assert.equal(bar.style.left, '8px');
-	assert.equal(bar.style.top, '90px');
+	for(const view of ['decode', 'map']) {
+		const classes = new Set([view]);
+		const controlIds = ['map_search_cluster', 'map_search_bar', 'decode_input_container'];
+		const context = {
+			document: {
+				body: {
+					classList: {
+						add: name => classes.add(name),
+						remove: (...names) => names.forEach(name => classes.delete(name)),
+						contains: name => classes.has(name)
+					}
+				},
+				getElementById(id) {
+					assert.ok(!controlIds.includes(id), 'guide should use the existing layout for ' + id);
+					return null;
+				},
+				addEventListener() {},
+				removeEventListener() {}
+			},
+			setTimeout: () => 1,
+			clearTimeout() {}
+		};
+		vm.runInNewContext(guideJs, context);
+		context.requestDecodeIconGuide();
+		assert.ok(classes.has('decode-icon-guide'));
+		context.hideDecodeIconGuide();
+		assert.deepEqual([...classes], [view]);
+	}
 });
 
 test('Firebase initialization retries a missing Database SDK module', () => {

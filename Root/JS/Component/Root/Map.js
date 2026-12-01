@@ -515,15 +515,7 @@ function initMap() {
 	initMapPinAdjustment();
 
 	var input = document.getElementById('pac-input');
-	var searchCluster = document.getElementById('map_search_cluster');
-	var searchBar = document.getElementById('map_search_bar');
 	var placesLib = typeof getGooglePlacesLibrary == 'function' ? getGooglePlacesLibrary() : null;
-	if(searchCluster)
-		map.controls[google.maps.ControlPosition.TOP_LEFT].push(searchCluster);
-	else if(searchBar)
-		map.controls[google.maps.ControlPosition.TOP_LEFT].push(searchBar);
-	else if(input)
-		map.controls[google.maps.ControlPosition.TOP_LEFT].push(input);
 	var searchBox = (placesLib && placesLib.SearchBox && input) ? new placesLib.SearchBox(input) : null;
 
 	if(searchBox) {

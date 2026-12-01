@@ -25,8 +25,6 @@ function showNotification(message, duration) {
 	notification.innerHTML = message;
 	notification.classList.remove('hide', 'fade-out');
 	layoutBottomNotification();
-	if(typeof layoutDecodeIconGuide == 'function')
-		layoutDecodeIconGuide();
 	notification_timer = setTimeout(function() {
 		fadeOutNotification();
 	}, duration);
@@ -53,8 +51,6 @@ function fadeOutNotification() {
 		notification_timer = null;
 		if(typeof layoutBottomNotification == 'function')
 			layoutBottomNotification();
-		if(typeof layoutDecodeIconGuide == 'function')
-			layoutDecodeIconGuide();
 	}, NOTIFICATION_FADE_MS);
 }
 

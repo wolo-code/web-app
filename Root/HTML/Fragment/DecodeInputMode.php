@@ -17,4 +17,5 @@
 			</button>
 		<?php } ?>
 	</div>
+	<span class='decode_icon_caption' aria-hidden='true'>Input mode</span>
 </div>

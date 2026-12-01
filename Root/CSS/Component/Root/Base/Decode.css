@@ -190,6 +190,10 @@ body.decode-icon-guide .decode_icon_caption {
 	top: calc(100% - 10px);
 }
 
+#decode_input_mode_control .decode_icon_caption {
+	max-width: 60px;
+}
+
 body.decode-icon-guide .decode_chrome_caption {
 	left: 50%;
 	max-width: none;

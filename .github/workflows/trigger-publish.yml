@@ -1,6 +1,7 @@
 name: Trigger cloud bake and publish
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths-ignore:
@@ -22,9 +23,17 @@ jobs:
             echo "WOLO_PUBLISH_TOKEN secret is not set; skipping automatic dispatch to wolo-code/web-public."
             exit 0
           fi
-          curl -fsSL -X POST \
+          resp_file="$(mktemp)"
+          status="$(curl -sS -o "$resp_file" -w "%{http_code}" -X POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${{ secrets.WOLO_PUBLISH_TOKEN }}" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            https://api.github.com/repos/wolo-code/web-public/dispatches \
-            -d '{"event_type":"source-updated","client_payload":{"mode":"prod","source":"wolo-code/web-app"}}'
+            https://api.github.com/repos/wolo-code/web-public/actions/workflows/bake-and-publish.yml/dispatches \
+            -d '{"ref":"main","inputs":{"mode":"prod"}}')"
+          if [[ "$status" -lt 200 || "$status" -ge 300 ]]; then
+            echo "::error::Failed to dispatch bake-and-publish.yml on wolo-code/web-public (HTTP $status):"
+            cat "$resp_file"
+            echo ""
+            exit 1
+          fi
+          echo "Dispatched bake-and-publish.yml on wolo-code/web-public (HTTP $status)."

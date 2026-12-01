@@ -889,14 +889,32 @@ body.map-source-single #action_menu_map {
 	}
 }
 
+#decode_input_city,
+#decode_guide_city_example {
+	margin: -5px 0;
+	padding: 5px 10px;
+}
+
+#decode_guide_city_example,
+.decode.decode-icon-guide #decode_input_city,
+.decode.decode-icon-guide #decode_city_status {
+	display: none;
+}
+
+.decode.decode-icon-guide #decode_guide_city_example {
+	display: inline-block;
+}
+
+#decode_guide_city_example .decode_icon_caption {
+	top: calc(100% + 2px);
+}
+
 #decode_input_city {
 	background: transparent;
 	border: 0;
 	color: inherit;
 	cursor: pointer;
 	font: inherit;
-	margin: -5px 0;
-	padding: 5px 10px;
 	transition: text-shadow 180ms ease, transform 180ms ease;
 }
 

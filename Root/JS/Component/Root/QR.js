@@ -202,10 +202,11 @@ function afterQRprint() {
 }
 
 function printQR() {
-	if(UMB.getCurrentBrowser() == 'safari')	
+	var safari = typeof UMB == 'object' && UMB.getCurrentBrowser() == 'safari';
+	if(safari)
 		beforeQRprint();
 	window.print();
-	if(UMB.getCurrentBrowser() == 'safari')
+	if(safari)
 		afterQRprint();
 }
 

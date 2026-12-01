@@ -12,7 +12,7 @@ function read(filePath) {
 }
 
 test('scan entry points and on-device OCR UI are wired', () => {
-	const index = read('root/HTML/Component/Root/Index.php');
+	const index = read('Root/HTML/Component/Root/Index.php');
 	const fragment = read('Root/HTML/Fragment/Code_scan.php');
 	const script = read('Root/JS/Component/Root/Script.js');
 	const codeScan = read('Root/JS/Component/Root/CodeScan.js');

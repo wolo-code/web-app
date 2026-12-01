@@ -1,7 +1,67 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
+
+function catchClauses(source) {
+	const clauses = [];
+	const re = /(?:^|[^\w.])catch\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*\{/g;
+	let match;
+	while((match = re.exec(source))) {
+		const name = match[1];
+		let index = match.index + match[0].length;
+		let depth = 1;
+		let body = '';
+		while(index < source.length && depth > 0) {
+			const char = source[index];
+			if(char === '{')
+				depth++;
+			else if(char === '}')
+				depth--;
+			if(depth > 0)
+				body += char;
+			index++;
+		}
+		clauses.push({name, body});
+	}
+	return clauses;
+}
+
+test('direct-link preview calls stay defined when the base script cannot use optional catch', () => {
+	const index = fs.readFileSync('Root/HTML/Component/Root/Index.php', 'utf8');
+	assert.match(index, /typeof prepareInitialWoloLinkView == 'function' \? prepareInitialWoloLinkView\(\) : null/);
+	assert.match(index, /typeof showInitialWoloLinkPreview == 'function'\) showInitialWoloLinkPreview\(initialWoloLink\)/);
+	assert.doesNotMatch(index, /<script>\s*showInitialWoloLinkPreview\(initialWoloLink\)\s*<\/script>/);
+
+	const published = [
+		'Root/HTML/Template/Base.php',
+		'Root/JS/Base',
+		'Root/Framework/JS/Base',
+		'Root/JS/Component/Root/Base'
+	];
+	const files = [];
+	for(const entry of published) {
+		const stat = fs.statSync(entry);
+		if(stat.isDirectory()) {
+			for(const name of fs.readdirSync(entry)) {
+				if(name.endsWith('.js'))
+					files.push(path.join(entry, name));
+			}
+		}
+		else
+			files.push(entry);
+	}
+	const unused = [];
+	for(const file of files) {
+		for(const clause of catchClauses(fs.readFileSync(file, 'utf8'))) {
+			const mentioned = new RegExp('\\b' + clause.name + '\\b').test(clause.body);
+			if(!mentioned)
+				unused.push(file + ' catch(' + clause.name + ')');
+		}
+	}
+	assert.deepEqual(unused, []);
+});
 
 test('direct-link URL entry Go button starts disabled and styled with grayed-out state', () => {
 	const externalPhp = fs.readFileSync('Root/HTML/Fragment/External.php', 'utf8');

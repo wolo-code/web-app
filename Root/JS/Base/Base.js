@@ -131,6 +131,11 @@ function parseWoloPathWords(rawCodeString) {
 		decoded = decodeURIComponent(decoded);
 	}
 	catch(error) {
+		// Reference the binding so publish minify keeps `catch (error)`.
+		// An unused binding becomes optional `catch {}`, and browsers that
+		// cannot parse that fail this whole script. The direct-link preview
+		// call then throws ReferenceError: showInitialWoloLinkPreview is not defined.
+		void error;
 		return null;
 	}
 	var words = decoded.split('.').map(normalizeWoloPathToken);

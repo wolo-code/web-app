@@ -34,7 +34,9 @@ function invalidateOfflineDb(db) {
 	if (db && typeof db.close == 'function') {
 		try {
 			db.close();
-		} catch (error) {}
+		} catch (error) {
+			void error;
+		}
 	}
 }
 

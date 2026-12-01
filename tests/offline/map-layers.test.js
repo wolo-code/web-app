@@ -512,7 +512,7 @@ test('decode flow recognizes DIGIPIN and plus-code input', () => {
 });
 
 test('decode and map inputs uppercase DIGIPIN and plus-code values with CSS', () => {
-	const index = read('root/HTML/Component/Root/Index.php');
+	const index = read('Root/HTML/Component/Root/Index.php');
 	const decodeCss = read('Root/CSS/Component/Root/Base/Decode.css');
 	const baseCss = read('Root/CSS/Base/Base.css');
 	assert.match(index, /id='decode_input_case'/);
@@ -542,7 +542,7 @@ test('map infowindow scrolls overflowing content with hidden scrollbars', () => 
 });
 
 test('unrecognized-code dialog is wired without a focus tip in the input', () => {
-	const index = read('root/HTML/Component/Root/Index.php');
+	const index = read('Root/HTML/Component/Root/Index.php');
 	const fragment = read('Root/HTML/Fragment/Invalid_code.php');
 	const mapJs = read('Root/JS/Component/Root/Map.js');
 	const notificationJs = read('Root/JS/Notification.js');
@@ -586,7 +586,7 @@ test('info links include OSM, Esri, Microsoft, and DIGIPIN attribution', () => {
 });
 
 test('root index exposes OSM, Apple, Esri, and Microsoft map icons and attribution', () => {
-	const index = read('root/HTML/Component/Root/Index.php');
+	const index = read('Root/HTML/Component/Root/Index.php');
 	const decodeCss = read('Root/CSS/Component/Root/Base/Decode.css');
 	assert.match(index, /map_type_icon_osm/);
 	assert.match(index, /map_type_icon_apple/);
@@ -647,7 +647,7 @@ test('non-Google map views hide Google branding and keep Apple Maps transparent'
 });
 
 test('chrome controls include native tooltips', () => {
-	const index = read('root/HTML/Component/Root/Index.php');
+	const index = read('Root/HTML/Component/Root/Index.php');
 	assert.match(index, /id='location_button'[\s\S]*title='Locate'/);
 	assert.match(index, /id='map_search_cluster'/);
 	assert.match(index, /id='map_city_history_toggle'/);
@@ -661,7 +661,7 @@ test('chrome controls include native tooltips', () => {
 });
 
 test('Wolo Code Input View has first-launch icon captions', () => {
-	const index = read('root/HTML/Component/Root/Index.php');
+	const index = read('Root/HTML/Component/Root/Index.php');
 	const guideJs = read('Root/JS/Component/Root/DecodeIconGuide.js');
 	const infoPhp = read('Root/HTML/Fragment/Info.php');
 	const scriptJs = read('Root/JS/Component/Root/Script.js');
@@ -952,7 +952,7 @@ test('FirebaseUI missing or deferred does not crash authInit or trigger crash pr
 	const authComponentJs = read('Root/JS/Component/Root/Authentication.js');
 	const baseScript = read('Root/JS/Base/Script.js');
 	const sentryExec = read('Root/Framework/JS/Fragment/Sentry_exec.php');
-	const indexPhp = read('root/HTML/Component/Root/Index.php');
+	const indexPhp = read('Root/HTML/Component/Root/Index.php');
 
 	assert.match(authJs, /typeof firebaseui !== 'undefined'/);
 	assert.match(authJs, /isFirebaseUiAvailable/);

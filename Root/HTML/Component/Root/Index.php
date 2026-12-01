@@ -1,4 +1,4 @@
-<script>var initialWoloLink = prepareInitialWoloLinkView();</script>
+<script>var initialWoloLink = typeof prepareInitialWoloLinkView == 'function' ? prepareInitialWoloLinkView() : null;</script>
 <div id='wait_loader'></div>
 <div id='map_stage'>
 	<div id='apple_map' class='hide' aria-hidden='true'></div>
@@ -131,7 +131,7 @@
 	?>
 	</div>
 </div>
-<script>showInitialWoloLinkPreview(initialWoloLink);</script>
+<script>if(typeof showInitialWoloLinkPreview == 'function') showInitialWoloLinkPreview(initialWoloLink);</script>
 <div id='notification_bottom' class="notification_bar hide"></div>
 <div id='logo' tabindex='1' title='Press and hold to clear cache and reload'>
 	<div id='logo_surface' class='blur_background'>

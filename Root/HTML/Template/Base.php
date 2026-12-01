@@ -14,7 +14,9 @@
 		try {
 			theme = localStorage.getItem('cutie-dark-mode');
 		}
-		catch(e) {}
+		catch(e) {
+			void e;
+		}
 		if(!theme)
 			theme = 'system';
 		if(theme === 'true')

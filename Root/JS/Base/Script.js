@@ -110,6 +110,7 @@ function setExceptionReloadAttempted() {
 		return true;
 	}
 	catch(error) {
+		void error;
 		return false;
 	}
 }
@@ -119,6 +120,7 @@ function hadExceptionReloadAttempt() {
 		return sessionStorage.getItem(EXCEPTION_RELOAD_ATTEMPTED_KEY) === '1';
 	}
 	catch(error) {
+		void error;
 		return null;
 	}
 }
@@ -176,7 +178,9 @@ function clearCacheAndReload() {
 		try {
 			sessionStorage.wolo_sw_reloading = '1';
 		}
-		catch(error) {}
+		catch(error) {
+			void error;
+		}
 		var url = new URL(window.location.href);
 		url.searchParams.set('_reload', String(Date.now()));
 		window.location.replace(url.toString());

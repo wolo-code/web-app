@@ -246,7 +246,7 @@ Overlay Layer dismissal safely handles a missing dialog or no visible dialog, so
 | Info overlay dialog | Info Modal View | `#info_message` | Vertically and horizontally centered overlay | Shows app information, introductory consent copy, format guidance, and links. Hidden overlay siblings do not occupy layout, so the visible card can sit in the middle of the scrim. |
 | Info close control | Info Close Button | `#info_message_close` | Top-right of Info Modal View when full/links view is active | Closes the Info modal. |
 | Info brand area | Info Brand | `#logo_info`, `#logo_wolo_info`, `#logo_codes_info` | Top of Info Modal View | Shows Wolo Code branding inside the dialog. Light-mode logo links keep a faint outline; dark mode uses no outline. |
-| Info headline | Info Headline | `Info_common.html` `h1` | Below Info Brand | Shows the linked headline `simplest precise address`. |
+| Info headline | Info Headline | `Info_common.html` `h1` | Below Info Brand | Shows **Word-Based Address** and links to **About**. |
 | Intro view | Info Intro View | `#info_intro` | Main body when intro is active | Shows cookie/privacy notice and the intro proceed control. |
 | Intro policy link | Info Intro Policy Link | `/policy` link inside `#info_intro` | Inside Info Intro View copy | Opens cookie and privacy policies. |
 | Intro proceed control | Info Intro Proceed Button | `#info_intro_close_button` | Bottom of Info Intro View | Closes the intro prompt and continues into the app. First-run Input Icon Guide starts only after this click. |

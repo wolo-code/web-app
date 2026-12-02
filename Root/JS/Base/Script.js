@@ -279,6 +279,20 @@ function recoverIndexedDbClosingError(error) {
 	return true;
 }
 
+function isIgnorableWebViewBridgeError(error) {
+	var message = '';
+	if(typeof error == 'string')
+		message = error;
+	else if(error && error.message)
+		message = String(error.message);
+	if(!message)
+		return false;
+	// Android in-app browsers inject a navigation logger that calls postMessage
+	// after the WebView has already released its Java bridge.
+	return message.indexOf('Java object is gone') != -1
+		|| message.indexOf('Java exception was raised during method invocation') != -1;
+}
+
 function isIgnorableServiceWorkerError(error) {
 	var name = error && error.name ? String(error.name) : '';
 	var message = '';
@@ -301,6 +315,8 @@ function isIgnorableServiceWorkerError(error) {
 }
 
 function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
+	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(errorMsg))
+		return;
 	if(isIgnorableServiceWorkerError(error) || isIgnorableServiceWorkerError(errorMsg))
 		return;
 	if(isIndexedDbUserDeletedError(error) || isIndexedDbUserDeletedError(errorMsg)
@@ -406,13 +422,17 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 	if(isIndexedDbUserDeletedError(error) || isIndexedDbUserDeletedError(message)
 		|| recoverIndexedDbClosingError(error || message))
 		return true;
+	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(message)
+		|| isIgnorableWebViewBridgeError(errorMsg))
+		return true;
 	showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error);
 	return false;
 }
 
 window.addEventListener('unhandledrejection', function myRejectionHandler(event) {
 	var reason = event.reason || 'Unhandled promise rejection';
-	if(isIgnorableServiceWorkerError(reason) || isIgnorableServiceWorkerError(reason && reason.message)
+	if(isIgnorableWebViewBridgeError(reason) || isIgnorableWebViewBridgeError(reason && reason.message)
+		|| isIgnorableServiceWorkerError(reason) || isIgnorableServiceWorkerError(reason && reason.message)
 		|| isIndexedDbUserDeletedError(reason)) {
 		if(event && typeof event.preventDefault == 'function')
 			event.preventDefault();

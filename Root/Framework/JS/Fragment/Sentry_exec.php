@@ -20,12 +20,16 @@ Sentry.init({
 		/firebase ui/i,
 		/database connection is closing/,
 		/database connection is closed/,
-		'Database deleted by request of the user'
+		'Database deleted by request of the user',
+		/Java object is gone$/,
+		/Java exception was raised during method invocation$/
 	],
 	denyUrls: [
 		/beacon\.min\.js/,
 		/cdn-cgi\/rum/,
 		/extensions\//i,
-		/^chrome:\/\//i
+		/^chrome:\/\//i,
+		/^iabjs:\/\//,
+		/navigation_performance_logger_android/
 	]
 });

@@ -171,6 +171,9 @@ function setupExternalPreviewControls() {
 	var externalProceed = document.getElementById('external_proceed');
 	if(externalProceed)
 		addLongpressListener(externalProceed, external_proceed_external, external_proceed_internal);
+	window.addEventListener('resize', fitExternalWoloCode);
+	if(document.fonts)
+		document.fonts.ready.then(fitExternalWoloCode);
 }
 
 function setupControls() {

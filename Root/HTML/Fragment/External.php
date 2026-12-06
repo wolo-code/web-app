@@ -11,8 +11,7 @@
 					<span class='infowindow_code' id='external_wcode_city'></span>
 				</div>
 				<div id='external_wcode_right'>
-					<span class='infowindow_code' id='external_wcode_code'></span>
-					<span class='slash'>/</span>
+					<span class='infowindow_code' id='external_wcode_code'></span><span class='infowindow_code' id='external_wcode_precision'></span><span class='slash'>/</span>
 				</div>
 			</div>
 		</div>

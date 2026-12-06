@@ -1,6 +1,6 @@
 var offlineWordListReady;
 var pendingInitDataRun = false;
-var pendingWoloLinkRedirect = false;
+var pendingWoloLinkSuffix = '';
 
 function canRunInitDataNow() {
 	return typeof map !== 'undefined' && !!map && typeof google === 'object' && !!google && typeof google.maps === 'object';
@@ -20,7 +20,7 @@ function initData() {
 		encode(pendingPosition);
 	}
 	else if(pendingWords != null) {
-		initWCode_jump_ask = !pendingWoloLinkRedirect &&
+		initWCode_jump_ask = pendingWoloLinkSuffix !== '/' && pendingWoloLinkSuffix !== '.' &&
 			(typeof initialWoloLinkPreviewDismissed === 'undefined' || !initialWoloLinkPreviewDismissed);
 		decode(pendingWords, null, null, true, typeof pendingWoloLinkPrecision === 'undefined' ? null : pendingWoloLinkPrecision);
 	}

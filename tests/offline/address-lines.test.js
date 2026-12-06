@@ -192,7 +192,7 @@ function addressLookupHarness() {
  const { context: c, fields } = harness();
  const requests = [];
  const timers = new Map();
- for (const id of ['address_text', 'address_text_content', 'address_text_loader', 'external_message', 'external_address', 'external_address_loader', 'external_wcode_city', 'external_wcode_code']) {
+ for (const id of ['address_text', 'address_text_content', 'address_text_loader', 'external_message', 'external_address', 'external_address_loader', 'external_wcode_city', 'external_wcode_code', 'external_wcode_precision']) {
   const classes = new Set();
   fields[id] = {
    textContent: '',
@@ -214,6 +214,7 @@ function addressLookupHarness() {
   setCurrentCity_status() {}, extractPlusCodeFromGeocode() {}, getPlusCodeForPosition() {}
  });
  c.document.body = { classList: { add() {} } };
+ vm.runInContext(fs.readFileSync('Root/JS/Base/Base.js', 'utf8'), c);
  for (const file of ['External.js', 'Code/Code.js'])
   vm.runInContext(fs.readFileSync('Root/JS/Component/Root/' + file, 'utf8'), c);
  return { c, fields, requests, timers };
@@ -223,8 +224,8 @@ test('a direct decode shows the code and replaces the address loader when the lo
  const { c, fields, requests } = addressLookupHarness();
  c.setCodeCoord({ name: 'Bengaluru' }, { lat: 12.97, lng: 77.59 }, ['diesel', 'hall', 'planet']);
  c.showAddress();
- assert.equal(fields.external_wcode_city.innerText, 'Bengaluru');
- assert.equal(fields.external_wcode_code.innerText, 'diesel hall planet');
+ assert.equal(fields.external_wcode_city.textContent, 'Bengaluru');
+ assert.equal(fields.external_wcode_code.textContent, 'diesel hall planet');
  for (const id of ['external_address_loader', 'address_text_loader'])
   assert.equal(fields[id].classList.contains('hide'), false);
  assert.equal(fields.external_address.classList.contains('hide'), true);

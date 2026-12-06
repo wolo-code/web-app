@@ -95,6 +95,7 @@ test('external URL preview enables Go button and updates address once target dat
 		external_proceed: { disabled: true },
 		external_wcode_city: { textContent: '', innerText: '' },
 		external_wcode_code: { textContent: '', innerText: '' },
+		external_wcode_precision: { textContent: '' },
 		external_address: { textContent: '', classList: { add() {}, remove() {}, contains: () => true } },
 		external_address_loader: { classList: { add() {}, remove() {}, contains: () => false } },
 		overlay: { classList: { add() {}, remove() {}, contains: () => false } },
@@ -139,9 +140,67 @@ test('external URL preview enables Go button and updates address once target dat
 	// 2. Target data arrives (city and coordinates decoded)
 	context.external_show({ lat: 27.7, lng: 85.3 }, 'Kathmandu', 'cat dog tree');
 	assert.equal(elements.external_proceed.disabled, false, 'Go button must enable once target coordinates are set');
-	assert.equal(elements.external_wcode_city.innerText, 'Kathmandu');
+	assert.equal(elements.external_wcode_city.textContent, 'Kathmandu');
 
 	// Clicking now triggers navigation
 	context.external_proceed_external();
 	assert.equal(assigned, true, 'external navigation proceeds once coordinates are resolved');
+});
+
+test('trailing-dot links enter Map View without previewing before or after decode', () => {
+	const position = { lat: 12.94, lng: 77.57 };
+	const classes = new Set(['decode']);
+	let result;
+	const context = {
+		document: {
+			getElementById: id => assert.fail(`Should not access the startup preview: ${id}`),
+			body: { classList: { add: name => classes.add(name), remove: name => classes.delete(name) } }
+		},
+		window: {
+			location: { pathname: '/Bengaluru.leopard.lotus.guitar.', search: '?zoom=17' },
+			history: { replaceState(state, title, path) { this.updatedPath = path; } }
+		},
+		URLSearchParams, map: {}, google: { maps: {} }, pendingPosition: null,
+		pushLoader() {}, getAddress() {}, keepAddressPanelOpen: false,
+		external_show() { assert.fail('Should not show the preview after decode'); },
+		focus__(city, point, words, zoom) { result = { city: city.name, point, words, zoom }; },
+		decode(words) { context.setCodeCoord({ name: words[0] }, position, Array.from(words.slice(1))); }
+	};
+	vm.createContext(context);
+	for (const file of ['Base/Base.js', 'Component/Root/Database.js', 'Component/Root/Code/Code.js'])
+		vm.runInContext(fs.readFileSync('Root/JS/' + file, 'utf8'), context);
+
+	const link = context.prepareInitialWoloLinkView();
+	assert.equal(link.suffix, '.');
+	assert.deepEqual([...classes], ['map']);
+	context.showInitialWoloLinkPreview(link);
+	assert.equal(context.urlDecode(), true);
+	assert.equal(context.window.history.updatedPath, '/bengaluru.leopard.lotus.guitar.?zoom=17');
+	context.initData();
+	assert.equal(context.initWCode_jump_ask, false);
+	assert.equal(context.parseWoloLinkPath('/bengaluru.leopard.lotus.guitar..'), null);
+	assert.equal(result.city, 'bengaluru');
+	assert.equal(result.point, position);
+	assert.deepEqual(result.words, ['leopard', 'lotus', 'guitar']);
+	assert.equal(result.zoom, 17);
+});
+
+test('preview fits long grid words while keeping precision words separate', () => {
+	const words = { style: {}, getBoundingClientRect: () => ({ width: words.textContent.length * 10 }) };
+	const slash = { getBoundingClientRect: () => ({ width: 6 }) };
+	const row = { clientWidth: 240, querySelector: () => slash };
+	const precision = {};
+	const elements = { external_wcode_right: row, external_wcode_code: words, external_wcode_city: {}, external_wcode_precision: precision };
+	const context = vm.createContext({
+		document: { getElementById: id => elements[id] },
+		window: { getComputedStyle: () => ({ fontSize: '34px', marginInlineStart: '4px' }) }
+	});
+	vm.runInContext(fs.readFileSync('Root/JS/Base/Base.js', 'utf8'), context);
+	context.external_setCode('Bengaluru', 'watermelon strawberry chimpanzee . angle axle dinosaur');
+	assert.equal(words.textContent, 'watermelon strawberry chimpanzee');
+	assert.equal(precision.textContent, ' . angle axle dinosaur');
+	assert.equal(words.style.fontSize, '24.4px');
+	context.external_setCode('Bengaluru', 'leopard lotus guitar');
+	assert.equal(words.style.fontSize, '');
+	assert.equal(precision.textContent, '');
 });

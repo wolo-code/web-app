@@ -145,7 +145,7 @@ function parseWoloPathWords(rawCodeString) {
 }
 
 function parseWoloLinkPath(pathname) {
-	var suffix = /[/_]$/.test(pathname) ? pathname.slice(-1) : '';
+	var suffix = /[/_.]$/.test(pathname) ? pathname.slice(-1) : '';
 	var code = suffix ? pathname.slice(1, -1) : pathname.slice(1);
 	var words = /^[A-Za-z0-9._%+-]+$/.test(code) ? parseWoloPathWords(code) : null;
 	return words ? {words: words, suffix: suffix} : null;
@@ -160,14 +160,37 @@ function prepareInitialWoloLinkView() {
 	return link;
 }
 
+function external_setCode(city, code) {
+	var parts = code.split(' . ', 2);
+	document.getElementById('external_wcode_city').textContent = city;
+	document.getElementById('external_wcode_code').textContent = parts[0];
+	document.getElementById('external_wcode_precision').textContent = parts[1] ? ' . ' + parts[1] : '';
+	fitExternalWoloCode();
+}
+
+function fitExternalWoloCode() {
+	var row = document.getElementById('external_wcode_right');
+	if(!row || !row.clientWidth)
+		return;
+	var words = document.getElementById('external_wcode_code');
+	var slash = row.querySelector('.slash');
+	var slashStyle = window.getComputedStyle(slash);
+	var availableWidth = row.clientWidth - slash.getBoundingClientRect().width - parseFloat(slashStyle.marginInlineStart);
+	words.style.fontSize = '';
+	var naturalWidth = words.getBoundingClientRect().width;
+	if(availableWidth > 0 && naturalWidth > availableWidth) {
+		var defaultSize = parseFloat(window.getComputedStyle(words).fontSize);
+		words.style.fontSize = Math.floor(defaultSize * availableWidth / naturalWidth * 10) / 10 + 'px';
+	}
+}
+
 function showInitialWoloLinkPreview(link) {
-	if(!link)
+	if(!link || link.suffix === '.')
 		return;
 	var dialog = document.getElementById('external_message');
 	var redirect = link.suffix === '/';
-	document.getElementById('external_wcode_city').textContent = link.words.slice(0, -3).join(' ');
 	var precision = getWoloLinkPrecision(window.location.search);
-	document.getElementById('external_wcode_code').textContent = precision && typeof precisionWoloText === 'function'
+	var code = precision && typeof precisionWoloText === 'function'
 		? precisionWoloText(link.words.slice(-3), precision)
 		: link.words.slice(-3).join(' ');
 	addClassIfPresent(document.getElementById('external_address'), 'hide');
@@ -183,6 +206,7 @@ function showInitialWoloLinkPreview(link) {
 	document.body.classList.add('external');
 	dialog.classList.remove('hide');
 	removeClassIfPresent(document.getElementById('overlay'), 'hide');
+	external_setCode(link.words.slice(0, -3).join(' '), code);
 }
 
 function urlDecode() {
@@ -197,8 +221,8 @@ function urlDecode() {
 		pushLoader();
 		pendingWords = link.words;
 		pendingWoloLinkPrecision = getWoloLinkPrecision(window.location.search);
-		pendingWoloLinkRedirect = link.suffix === '/';
-		initWCode_jumpToMap = pendingWoloLinkRedirect;
+		pendingWoloLinkSuffix = link.suffix;
+		initWCode_jumpToMap = link.suffix === '/';
 		if(initWCode_jumpToMap)
 			redirect_showLoader(link.words);
 		var zoomParam = window.location.search && new URLSearchParams(window.location.search).get('zoom');

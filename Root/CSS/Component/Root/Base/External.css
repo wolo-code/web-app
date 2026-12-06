@@ -69,8 +69,18 @@
 }
 
 #external_wcode_code {
+	display: inline-block;
 	font-size: 2.125rem;
 	font-weight: bold;
+	white-space: nowrap;
+}
+
+#external_wcode_precision {
+	overflow-wrap: anywhere;
+}
+
+#external_wcode_right .slash {
+	margin-inline-start: .25em;
 }
 
 #external_down_arrow {

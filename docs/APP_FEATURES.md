@@ -130,7 +130,7 @@ The sign-in widget starts once the default Firebase app and FirebaseUI are both 
 
 ## Support Dialogs And System States
 
-The **Info Headline** displays **Word-Based Address** and links to **About**.
+The **Info Headline** displays **digital words address** and links to **About**.
 
 | Feature | Current implementation signal | Notes |
 | --- | --- | --- |

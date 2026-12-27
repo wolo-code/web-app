@@ -289,8 +289,11 @@ function isIgnorableWebViewBridgeError(error) {
 		return false;
 	// Android in-app browsers inject a navigation logger that calls postMessage
 	// after the WebView has already released its Java bridge.
+	// Other in-app browsers inject scripts that read WebViewJavascriptBridge
+	// before that host object exists. This app never defines or uses it.
 	return message.indexOf('Java object is gone') != -1
-		|| message.indexOf('Java exception was raised during method invocation') != -1;
+		|| message.indexOf('Java exception was raised during method invocation') != -1
+		|| message.indexOf('WebViewJavascriptBridge') != -1;
 }
 
 function isIgnorableServiceWorkerError(error) {

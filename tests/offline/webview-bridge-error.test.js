@@ -62,6 +62,21 @@ test('isIgnorableWebViewBridgeError matches a destroyed Android WebView bridge o
 	assert.equal(api.isIgnorableWebViewBridgeError(''), false);
 });
 
+test('isIgnorableWebViewBridgeError matches an injected WebViewJavascriptBridge lookup only', () => {
+	const api = loadErrorHandlers();
+	assert.equal(api.isIgnorableWebViewBridgeError(new ReferenceError('WebViewJavascriptBridge is not defined')), true);
+	assert.equal(
+		api.isIgnorableWebViewBridgeError('Uncaught ReferenceError: WebViewJavascriptBridge is not defined'),
+		true
+	);
+	assert.equal(
+		api.isIgnorableWebViewBridgeError("Can't find variable: WebViewJavascriptBridge"),
+		true
+	);
+	assert.equal(api.isIgnorableWebViewBridgeError(new ReferenceError('syncInitMap is not defined')), false);
+	assert.equal(api.isIgnorableWebViewBridgeError('WeixinJSBridge is not defined'), false);
+});
+
 test('a destroyed WebView bridge skips the crash dialog and Sentry', () => {
 	const api = loadErrorHandlers();
 	const error = bridgeError();
@@ -94,10 +109,50 @@ test('a destroyed WebView bridge skips the crash dialog and Sentry', () => {
 	assert.equal(api.Sentry.captured.length, 1);
 });
 
+test('an injected WebViewJavascriptBridge lookup skips the crash dialog and Sentry', () => {
+	const api = loadErrorHandlers();
+	const error = new ReferenceError('WebViewJavascriptBridge is not defined');
+
+	api.showErrorPrompt(error);
+	api.showErrorPrompt('Uncaught ReferenceError: WebViewJavascriptBridge is not defined');
+	api.showErrorPrompt("Can't find variable: WebViewJavascriptBridge");
+	assert.equal(api.pendingExceptionLogs.length, 0);
+	assert.equal(api.Sentry.captured.length, 0);
+
+	assert.equal(
+		api.window.onerror(
+			'Uncaught ReferenceError: WebViewJavascriptBridge is not defined',
+			'https://example.test/injected.js',
+			1,
+			1,
+			error
+		),
+		true
+	);
+	assert.equal(api.pendingExceptionLogs.length, 0);
+	assert.equal(api.Sentry.captured.length, 0);
+
+	let prevented = false;
+	api.listeners.unhandledrejection({
+		reason: error,
+		preventDefault: function() {
+			prevented = true;
+		}
+	});
+	assert.equal(prevented, true);
+	assert.equal(api.pendingExceptionLogs.length, 0);
+	assert.equal(api.Sentry.captured.length, 0);
+
+	api.showErrorPrompt(new ReferenceError('syncInitMap is not defined'));
+	assert.equal(api.pendingExceptionLogs.length, 1);
+	assert.equal(api.Sentry.captured.length, 1);
+});
+
 test('Sentry drops the Android in-app browser bridge error', () => {
 	const sentry = read('Root/Framework/JS/Fragment/Sentry_exec.php');
 	assert.match(sentry, /Java object is gone/);
 	assert.match(sentry, /Java exception was raised during method invocation/);
+	assert.match(sentry, /WebViewJavascriptBridge/);
 	assert.match(sentry, /iabjs:/);
 	assert.match(sentry, /navigation_performance_logger_android/);
 });

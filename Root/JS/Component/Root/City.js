@@ -241,15 +241,19 @@ function getDecodeCityStorageKey() {
 }
 
 function getDecodeCityHistory() {
-	if(typeof(Storage) === 'undefined' || typeof localStorage[getDecodeCityStorageKey()] == 'undefined')
+	if(typeof(Storage) === 'undefined')
 		return [];
 
 	try {
+		if(typeof localStorage[getDecodeCityStorageKey()] == 'undefined')
+			return [];
 		var history = JSON.parse(localStorage[getDecodeCityStorageKey()]);
 		if(Array.isArray(history))
 			return history.filter(function(city) { return city && city.name; });
 	}
-	catch(error) {}
+	catch(error) {
+		void error;
+	}
 
 	return [];
 }
@@ -271,7 +275,12 @@ function persistDecodeCityHistory(history) {
 		return;
 
 	decode_city_history = history;
-	localStorage[getDecodeCityStorageKey()] = JSON.stringify(history);
+	try {
+		localStorage[getDecodeCityStorageKey()] = JSON.stringify(history);
+	}
+	catch(error) {
+		void error;
+	}
 	syncDecodeCityHistoryControl();
 }
 

@@ -279,6 +279,20 @@ function recoverIndexedDbClosingError(error) {
 	return true;
 }
 
+function isIgnorableStorageDeniedError(error) {
+	var message = '';
+	if(typeof error == 'string')
+		message = error;
+	else if(error && error.message)
+		message = String(error.message);
+	if(!message)
+		return false;
+	// Chrome throws this SecurityError when site data is blocked, the page is
+	// framed without storage access, or the document has an opaque origin.
+	return message.indexOf('Access is denied for this document') != -1
+		&& (message.indexOf('localStorage') != -1 || message.indexOf('sessionStorage') != -1);
+}
+
 function isIgnorableWebViewBridgeError(error) {
 	var message = '';
 	if(typeof error == 'string')
@@ -319,6 +333,8 @@ function isIgnorableServiceWorkerError(error) {
 
 function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(errorMsg))
+		return;
+	if(isIgnorableStorageDeniedError(error) || isIgnorableStorageDeniedError(errorMsg))
 		return;
 	if(isIgnorableServiceWorkerError(error) || isIgnorableServiceWorkerError(errorMsg))
 		return;
@@ -428,6 +444,9 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(message)
 		|| isIgnorableWebViewBridgeError(errorMsg))
 		return true;
+	if(isIgnorableStorageDeniedError(error) || isIgnorableStorageDeniedError(message)
+		|| isIgnorableStorageDeniedError(errorMsg))
+		return true;
 	showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error);
 	return false;
 }
@@ -435,6 +454,7 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 window.addEventListener('unhandledrejection', function myRejectionHandler(event) {
 	var reason = event.reason || 'Unhandled promise rejection';
 	if(isIgnorableWebViewBridgeError(reason) || isIgnorableWebViewBridgeError(reason && reason.message)
+		|| isIgnorableStorageDeniedError(reason) || isIgnorableStorageDeniedError(reason && reason.message)
 		|| isIgnorableServiceWorkerError(reason) || isIgnorableServiceWorkerError(reason && reason.message)
 		|| isIndexedDbUserDeletedError(reason)) {
 		if(event && typeof event.preventDefault == 'function')

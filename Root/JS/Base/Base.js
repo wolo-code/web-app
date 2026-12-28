@@ -15,41 +15,63 @@ function isDirectWoloLinkEntry(location) {
 	return !!params.get('q') || (params.has('from') && params.has('to'));
 }
 
-function setLocationAccess(status) {
-	if (typeof(Storage) !== 'undefined') {
-		localStorage.location_access = (status == true);
+function readLocalStorageProperty(key) {
+	try {
+		if(typeof(Storage) === 'undefined')
+			return undefined;
+		return localStorage[key];
+	}
+	catch(error) {
+		// Reading window.localStorage throws SecurityError when the browser
+		// denies storage for this document. typeof Storage does not catch that.
+		void error;
+		return undefined;
 	}
 }
 
-function locationAccessInitCheck() {
-	if(typeof(Storage) !== 'undefined' && typeof(localStorage.location_access) !== 'undefined')
+function writeLocalStorageProperty(key, value) {
+	try {
+		if(typeof(Storage) === 'undefined')
+			return false;
+		localStorage[key] = value;
 		return true;
-	else
+	}
+	catch(error) {
+		void error;
 		return false;
+	}
+}
+
+function setLocationAccess(status) {
+	writeLocalStorageProperty('location_access', status == true);
+}
+
+function locationAccessInitCheck() {
+	return typeof(readLocalStorageProperty('location_access')) !== 'undefined';
 }
 
 function locationAccessCheck() {
-	if (locationAccessInitCheck() === true && localStorage.location_access != '' && JSON.parse(localStorage.location_access) === true)
+	var stored = readLocalStorageProperty('location_access');
+	if (locationAccessInitCheck() === true && stored != '' && JSON.parse(stored) === true)
 		return true;
 	else
 		return false;
 }
 
 function setLocationAccessDND(status) {
-	if (typeof(Storage) !== 'undefined') {
-		localStorage.location_access_dnd = (status == true);
-	}
+	writeLocalStorageProperty('location_access_dnd', status == true);
 }
 
 function locationAccessDNDcheck() {
-	if(locationAccessDNDstatus() && JSON.parse(localStorage.location_access_dnd) === true)
+	if(locationAccessDNDstatus() && JSON.parse(readLocalStorageProperty('location_access_dnd')) === true)
 		return true;
 	else
 		return false;
 }
 
 function locationAccessDNDstatus() {
-	if (typeof(Storage) !== 'undefined' && typeof(localStorage.location_access_dnd) !== 'undefined' && localStorage.location_access_dnd != '')
+	var stored = readLocalStorageProperty('location_access_dnd');
+	if (typeof(stored) !== 'undefined' && stored != '')
 		return true;
 	else {
 		setLocationAccessDND(false);
@@ -59,10 +81,11 @@ function locationAccessDNDstatus() {
 
 function versionCheck() {
 	var set = false;
+	var storedVersion = readLocalStorageProperty('note_version');
 	if (typeof(Storage) !== 'undefined') {
-		if(typeof(localStorage.note_version) === 'undefined')
+		if(typeof(storedVersion) === 'undefined')
 			set = true;
-		else if(localStorage.note_version != '' && localStorage.note_version != 'undefined' && JSON.parse(localStorage.note_version) < CURRENT_VERSION)
+		else if(storedVersion != '' && storedVersion != 'undefined' && JSON.parse(storedVersion) < CURRENT_VERSION)
 			set = true;
 	}
 	if(set) {

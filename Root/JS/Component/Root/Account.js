@@ -1,5 +1,8 @@
 function onAccount() {
-	if(firebase.auth().currentUser)
+	var user = typeof getFirebaseCurrentUser == 'function'
+		? getFirebaseCurrentUser()
+		: (typeof firebase == 'object' && firebase && typeof firebase.auth == 'function' ? firebase.auth().currentUser : null);
+	if(user)
 		showAccountDialog();
 	else
 		onLogin();
@@ -425,6 +428,8 @@ var cloudBookmarks = {};
 var syncingLocalBookmarks = {};
 
 function getBookmarkUser() {
+ if(typeof getFirebaseCurrentUser == 'function')
+  return getFirebaseCurrentUser();
  return typeof firebase !== 'undefined' && firebase && typeof firebase.auth === 'function' ? firebase.auth().currentUser : null;
 }
 function isLocalBookmark(key) { return typeof key === 'string' && key.indexOf('local_') === 0; }

@@ -50,8 +50,11 @@ function authInit() {
 
 	if (isFirebaseUiAvailable()) {
 		try {
+			var auth = typeof getFirebaseAuth == 'function' ? getFirebaseAuth() : firebase.auth();
+			if(!auth)
+				return false;
 			ui = (typeof firebaseui.auth.AuthUI.getInstance === 'function' && firebaseui.auth.AuthUI.getInstance())
-				|| new firebaseui.auth.AuthUI(firebase.auth());
+				|| new firebaseui.auth.AuthUI(auth);
 			return true;
 		} catch(e) {
 			console.warn('Failed to instantiate Firebase AuthUI:', e);

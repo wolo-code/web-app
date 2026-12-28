@@ -23,7 +23,10 @@ Sentry.init({
 		'Database deleted by request of the user',
 		/Java object is gone$/,
 		/Java exception was raised during method invocation$/,
-		/WebViewJavascriptBridge/
+		/WebViewJavascriptBridge/,
+		/operation-not-supported-in-this-environment/,
+		/web storage must be enabled/,
+		/3rd party cookies and data may be disabled/
 	],
 	denyUrls: [
 		/beacon\.min\.js/,

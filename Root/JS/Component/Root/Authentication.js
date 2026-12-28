@@ -76,7 +76,14 @@ function onLogout() {
 		popLoader();
 		return;
 	}
-	firebase.auth().signOut()
+	var auth = typeof getFirebaseAuth == 'function' ? getFirebaseAuth() : firebase.auth();
+	if(!auth) {
+		popLoader();
+		if(typeof showSignedOutAccountChrome == 'function')
+			showSignedOutAccountChrome();
+		return;
+	}
+	auth.signOut()
 	.then(function() {
 		var userImage = document.getElementById('account_user_image');
 		var dialogUserImage = document.getElementById('account_dialog_user_image');

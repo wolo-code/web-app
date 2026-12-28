@@ -35,15 +35,21 @@ function showSignedOutAccountChrome() {
 }
 
 function initApp() {
+	var auth;
 	if(typeof firebase != 'object' || !firebase || typeof firebase.auth != 'function') {
 		showSignedOutAccountChrome();
 		return;
 	}
-	firebase.auth().getRedirectResult().then(function(result) {
+	auth = typeof getFirebaseAuth == 'function' ? getFirebaseAuth() : firebase.auth();
+	if(!auth) {
+		showSignedOutAccountChrome();
+		return;
+	}
+	auth.getRedirectResult().then(function(result) {
 		if (result.credential) {
 			signedIn();
 		}
-		else if (firebase.auth().currentUser) {
+		else if (typeof getFirebaseCurrentUser == 'function' ? getFirebaseCurrentUser() : auth.currentUser) {
 			signedIn();
 		} else {
 			showSignedOutAccountChrome();
@@ -53,7 +59,9 @@ function initApp() {
 			recoverFirebaseIndexedDbConnection(error);
 			return;
 		}
-		if(isFirebaseAuthNetworkError(error)) {
+		if(isFirebaseAuthNetworkError(error)
+			|| (typeof isFirebaseAuthUnsupportedEnvironmentError == 'function'
+				&& isFirebaseAuthUnsupportedEnvironmentError(error))) {
 			showSignedOutAccountChrome();
 			return;
 		}
@@ -68,7 +76,11 @@ function signedIn() {
 	var dialogDefaultImage = document.getElementById('account_dialog_default_image');
 	var displayName = document.getElementById('account_dialog_display_name');
 	var email = document.getElementById('account_dialog_email');
-	var user = firebase.auth().currentUser;
+	var user = typeof getFirebaseCurrentUser == 'function' ? getFirebaseCurrentUser() : firebase.auth().currentUser;
+	if(!user) {
+		showSignedOutAccountChrome();
+		return;
+	}
 	removeClassIfPresent(defaultImage, 'inactive');
 	if(displayName)
 		displayName.innerText = user.displayName;

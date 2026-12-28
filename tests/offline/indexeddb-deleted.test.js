@@ -171,7 +171,7 @@ function loadOfflineStore(mode) {
 		setTimeout: setTimeout
 	};
 	vm.createContext(sandbox);
-	vm.runInContext(read('Root/JS/Base/Script.js').slice(read('Root/JS/Base/Script.js').indexOf('function isIndexedDbUserDeletedError'), read('Root/JS/Base/Script.js').indexOf('function isIgnorableServiceWorkerError')), sandbox);
+	vm.runInContext(read('Root/JS/Base/Script.js').slice(read('Root/JS/Base/Script.js').indexOf('function indexedDbErrorMessage'), read('Root/JS/Base/Script.js').indexOf('function isIgnorableServiceWorkerError')), sandbox);
 	vm.runInContext(read('Root/JS/Component/Root/Base/OfflineStore.js'), sandbox);
 	sandbox.state = fake.state;
 	return sandbox;

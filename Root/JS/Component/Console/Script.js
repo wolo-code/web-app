@@ -36,6 +36,8 @@ function initApp() {
 			recoverFirebaseIndexedDbConnection(error);
 			return;
 		}
+		if(typeof isIndexedDbPermissionDeniedError == 'function' && isIndexedDbPermissionDeniedError(error))
+			return;
 		var errorCode = error.code;
 		var errorMessage = error.message;
 		// The email of the user's account used.

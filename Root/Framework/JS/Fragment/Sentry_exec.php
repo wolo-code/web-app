@@ -21,6 +21,7 @@ Sentry.init({
 		/database connection is closing/,
 		/database connection is closed/,
 		'Database deleted by request of the user',
+		'The user denied permission to access the database',
 		/Java object is gone$/,
 		/Java exception was raised during method invocation$/,
 		/WebViewJavascriptBridge/

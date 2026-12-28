@@ -121,6 +121,50 @@ function isFirebaseUiMissingError(error) {
 	return message.indexOf('firebaseui') != -1 || message.indexOf('firebase ui') != -1;
 }
 
+function isFirebaseAuthUnsupportedEnvironmentError(error) {
+	var message = '';
+	var code = '';
+	if(typeof error == 'string')
+		message = error;
+	else if(error) {
+		if(error.code)
+			code = String(error.code);
+		if(error.message)
+			message = String(error.message);
+	}
+	if(code == 'auth/operation-not-supported-in-this-environment'
+		|| code == 'auth/web-storage-unsupported')
+		return true;
+	return message.indexOf('operation-not-supported-in-this-environment') != -1
+		|| message.indexOf('web storage must be enabled') != -1
+		|| message.indexOf('3rd party cookies and data may be disabled') != -1;
+}
+
+function getFirebaseAuth() {
+	if(typeof firebase != 'object' || !firebase || typeof firebase.auth != 'function')
+		return null;
+	try {
+		return firebase.auth();
+	} catch(error) {
+		if(isFirebaseAuthUnsupportedEnvironmentError(error))
+			return null;
+		throw error;
+	}
+}
+
+function getFirebaseCurrentUser() {
+	var auth = getFirebaseAuth();
+	if(!auth)
+		return null;
+	try {
+		return auth.currentUser || null;
+	} catch(error) {
+		if(isFirebaseAuthUnsupportedEnvironmentError(error))
+			return null;
+		throw error;
+	}
+}
+
 var firebaseIndexedDbRecoveryPending = false;
 var firebasePageUnloading = false;
 var firebaseResumeRecoveryReady = false;

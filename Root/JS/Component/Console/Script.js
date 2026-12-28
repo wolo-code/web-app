@@ -14,13 +14,21 @@ function initLoad () {
 };
 
 function initApp() {
-	firebase.auth().getRedirectResult().then(function(result) {
+	var auth = typeof getFirebaseAuth == 'function' ? getFirebaseAuth() : (
+		typeof firebase == 'object' && firebase && typeof firebase.auth == 'function' ? firebase.auth() : null
+	);
+	if(!auth) {
+		if(typeof showRestrictedBlock == 'function')
+			showRestrictedBlock();
+		return;
+	}
+	auth.getRedirectResult().then(function(result) {
 		if (result.credential) {
 			// This gives you a Google Access Token. You can use it to access the Google API.
 			//var token = result.credential.accessToken;
 			queryPendingList();
 		}
-		else if (firebase.auth().currentUser) {
+		else if (typeof getFirebaseCurrentUser == 'function' ? getFirebaseCurrentUser() : auth.currentUser) {
 			// User already signed in.
 			// Update your UI, hide the sign in button.
 			queryPendingList();
@@ -28,12 +36,18 @@ function initApp() {
 			showRestrictedBlock();
 			// No user signed in, update your UI, show the sign in button.
 			var provider = new firebase.auth.GoogleAuthProvider();
-			firebase.auth().signInWithRedirect(provider);
+			auth.signInWithRedirect(provider);
 		}
 		var user = result.user;
 	}).catch(function(error) {
 		if(typeof isFirebaseIndexedDbClosingError == 'function' && isFirebaseIndexedDbClosingError(error)) {
 			recoverFirebaseIndexedDbConnection(error);
+			return;
+		}
+		if(typeof isFirebaseAuthUnsupportedEnvironmentError == 'function'
+			&& isFirebaseAuthUnsupportedEnvironmentError(error)) {
+			if(typeof showRestrictedBlock == 'function')
+				showRestrictedBlock();
 			return;
 		}
 		var errorCode = error.code;

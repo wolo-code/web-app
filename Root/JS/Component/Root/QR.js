@@ -355,7 +355,9 @@ function onQRDialogSave() {
 		showNotification("Still locating..");
 		return;
 	}
-	var user = firebase.auth().currentUser;
+	var user = typeof getFirebaseCurrentUser == 'function'
+		? getFirebaseCurrentUser()
+		: (typeof firebase == 'object' && firebase && typeof firebase.auth == 'function' ? firebase.auth().currentUser : null);
 	if(user != null)
 		uid = user.uid;
 	var saveAddr = getQRDialogAddressLines();

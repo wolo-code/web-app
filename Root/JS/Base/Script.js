@@ -279,6 +279,27 @@ function recoverIndexedDbClosingError(error) {
 	return true;
 }
 
+function isFirebaseAuthEnvironmentError(error) {
+	if(typeof isFirebaseAuthUnsupportedEnvironmentError == 'function')
+		return isFirebaseAuthUnsupportedEnvironmentError(error);
+	var message = '';
+	var code = '';
+	if(typeof error == 'string')
+		message = error;
+	else if(error) {
+		if(error.code)
+			code = String(error.code);
+		if(error.message)
+			message = String(error.message);
+	}
+	if(code == 'auth/operation-not-supported-in-this-environment'
+		|| code == 'auth/web-storage-unsupported')
+		return true;
+	return message.indexOf('operation-not-supported-in-this-environment') != -1
+		|| message.indexOf('web storage must be enabled') != -1
+		|| message.indexOf('3rd party cookies and data may be disabled') != -1;
+}
+
 function isIgnorableWebViewBridgeError(error) {
 	var message = '';
 	if(typeof error == 'string')
@@ -324,6 +345,8 @@ function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
 		return;
 	if(isIndexedDbUserDeletedError(error) || isIndexedDbUserDeletedError(errorMsg)
 		|| recoverIndexedDbClosingError(error) || recoverIndexedDbClosingError(errorMsg))
+		return;
+	if(isFirebaseAuthEnvironmentError(error) || isFirebaseAuthEnvironmentError(errorMsg))
 		return;
 
 	var exception = normalizeException(errorMsg, url, lineNumber, columnNumber, error);
@@ -425,6 +448,9 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 	if(isIndexedDbUserDeletedError(error) || isIndexedDbUserDeletedError(message)
 		|| recoverIndexedDbClosingError(error || message))
 		return true;
+	if(isFirebaseAuthEnvironmentError(error) || isFirebaseAuthEnvironmentError(message)
+		|| isFirebaseAuthEnvironmentError(errorMsg))
+		return true;
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(message)
 		|| isIgnorableWebViewBridgeError(errorMsg))
 		return true;
@@ -442,6 +468,11 @@ window.addEventListener('unhandledrejection', function myRejectionHandler(event)
 		return;
 	}
 	if(recoverIndexedDbClosingError(reason)) {
+		if(event && typeof event.preventDefault == 'function')
+			event.preventDefault();
+		return;
+	}
+	if(isFirebaseAuthEnvironmentError(reason) || isFirebaseAuthEnvironmentError(reason && reason.message)) {
 		if(event && typeof event.preventDefault == 'function')
 			event.preventDefault();
 		return;

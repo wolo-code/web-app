@@ -59,6 +59,8 @@ function updateOfflineQueueBadge() {
 	}).catch(function(error) {
 		if(typeof isRecoverableOfflineDbError == 'function' && isRecoverableOfflineDbError(error))
 			return;
+		if(typeof isIndexedDbPermissionDeniedError == 'function' && isIndexedDbPermissionDeniedError(error))
+			return;
 		return Promise.reject(error);
 	});
 }
@@ -100,6 +102,8 @@ function flushOfflineSaveQueue() {
 	}).catch(function(error) {
 		offlineQueueFlushing = false;
 		if(typeof isRecoverableOfflineDbError == 'function' && isRecoverableOfflineDbError(error))
+			return;
+		if(typeof isIndexedDbPermissionDeniedError == 'function' && isIndexedDbPermissionDeniedError(error))
 			return;
 		return Promise.reject(error);
 	});

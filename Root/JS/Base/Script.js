@@ -244,13 +244,24 @@ function deferExceptionPrompt(callback) {
 		setTimeout(callback, 0);
 }
 
-function isIndexedDbUserDeletedError(error) {
-	var message = '';
+function indexedDbErrorMessage(error) {
 	if(typeof error == 'string')
-		message = error;
-	else if(error && error.message)
-		message = String(error.message);
-	return message.indexOf('Database deleted by request of the user') != -1;
+		return error;
+	if(error && error.message)
+		return String(error.message);
+	return '';
+}
+
+function isIndexedDbUserDeletedError(error) {
+	return indexedDbErrorMessage(error).indexOf('Database deleted by request of the user') != -1;
+}
+
+function isIndexedDbPermissionDeniedError(error) {
+	return indexedDbErrorMessage(error).indexOf('The user denied permission to access the database') != -1;
+}
+
+function isIgnorableIndexedDbAccessError(error) {
+	return isIndexedDbUserDeletedError(error) || isIndexedDbPermissionDeniedError(error);
 }
 
 function isIndexedDbClosingError(error) {
@@ -322,7 +333,7 @@ function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
 		return;
 	if(isIgnorableServiceWorkerError(error) || isIgnorableServiceWorkerError(errorMsg))
 		return;
-	if(isIndexedDbUserDeletedError(error) || isIndexedDbUserDeletedError(errorMsg)
+	if(isIgnorableIndexedDbAccessError(error) || isIgnorableIndexedDbAccessError(errorMsg)
 		|| recoverIndexedDbClosingError(error) || recoverIndexedDbClosingError(errorMsg))
 		return;
 
@@ -422,7 +433,7 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 	if(message.indexOf('installations/') != -1 || message.indexOf('Installations:') != -1
 		|| message.indexOf('firebaseui') != -1 || message.indexOf('firebase ui') != -1)
 		return true;
-	if(isIndexedDbUserDeletedError(error) || isIndexedDbUserDeletedError(message)
+	if(isIgnorableIndexedDbAccessError(error) || isIgnorableIndexedDbAccessError(message)
 		|| recoverIndexedDbClosingError(error || message))
 		return true;
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(message)
@@ -436,7 +447,7 @@ window.addEventListener('unhandledrejection', function myRejectionHandler(event)
 	var reason = event.reason || 'Unhandled promise rejection';
 	if(isIgnorableWebViewBridgeError(reason) || isIgnorableWebViewBridgeError(reason && reason.message)
 		|| isIgnorableServiceWorkerError(reason) || isIgnorableServiceWorkerError(reason && reason.message)
-		|| isIndexedDbUserDeletedError(reason)) {
+		|| isIgnorableIndexedDbAccessError(reason) || isIgnorableIndexedDbAccessError(reason && reason.message)) {
 		if(event && typeof event.preventDefault == 'function')
 			event.preventDefault();
 		return;

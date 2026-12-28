@@ -53,6 +53,10 @@ function initApp() {
 			recoverFirebaseIndexedDbConnection(error);
 			return;
 		}
+		if(typeof isIndexedDbPermissionDeniedError == 'function' && isIndexedDbPermissionDeniedError(error)) {
+			showSignedOutAccountChrome();
+			return;
+		}
 		if(isFirebaseAuthNetworkError(error)) {
 			showSignedOutAccountChrome();
 			return;

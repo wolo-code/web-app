@@ -105,8 +105,13 @@ function registerServiceWorkerUpdates() {
 		return;
 	}
 	navigator.serviceWorker.addEventListener('controllerchange', function() {
-		if (sessionStorage.wolo_sw_reloading === '1') {
-			return;
+		try {
+			if (sessionStorage && sessionStorage.wolo_sw_reloading === '1') {
+				return;
+			}
+		}
+		catch(error) {
+			void error;
 		}
 	});
 }

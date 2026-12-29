@@ -135,12 +135,22 @@ function isFirebasePageLeaving() {
 function reloadForIndexedDbRecovery() {
 	var now = Date.now();
 	var last = 0;
-	if(typeof sessionStorage != 'undefined' && sessionStorage.firebase_indexeddb_recovery_at)
-		last = Number(sessionStorage.firebase_indexeddb_recovery_at) || 0;
+	try {
+		if(sessionStorage && sessionStorage.firebase_indexeddb_recovery_at)
+			last = Number(sessionStorage.firebase_indexeddb_recovery_at) || 0;
+	}
+	catch(error) {
+		void error;
+	}
 	if(last && now - last < FIREBASE_INDEXEDDB_RECOVERY_COOLDOWN_MS)
 		return true;
-	if(typeof sessionStorage != 'undefined')
-		sessionStorage.firebase_indexeddb_recovery_at = String(now);
+	try {
+		if(sessionStorage)
+			sessionStorage.firebase_indexeddb_recovery_at = String(now);
+	}
+	catch(error) {
+		void error;
+	}
 	window.location.reload();
 	return true;
 }

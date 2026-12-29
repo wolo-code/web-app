@@ -17,7 +17,12 @@ function isDirectWoloLinkEntry(location) {
 
 function setLocationAccess(status) {
 	if (typeof(Storage) !== 'undefined') {
-		localStorage.location_access = (status == true);
+		try {
+			localStorage.location_access = (status == true);
+		}
+		catch(error) {
+			void error;
+		}
 	}
 }
 
@@ -37,7 +42,12 @@ function locationAccessCheck() {
 
 function setLocationAccessDND(status) {
 	if (typeof(Storage) !== 'undefined') {
-		localStorage.location_access_dnd = (status == true);
+		try {
+			localStorage.location_access_dnd = (status == true);
+		}
+		catch(error) {
+			void error;
+		}
 	}
 }
 

@@ -270,9 +270,18 @@ function persistDecodeCityHistory(history) {
 	if(typeof(Storage) === 'undefined')
 		return;
 
+	var persisted = false;
 	decode_city_history = history;
-	localStorage[getDecodeCityStorageKey()] = JSON.stringify(history);
+	try {
+		localStorage[getDecodeCityStorageKey()] = JSON.stringify(history);
+		persisted = true;
+	}
+	catch(error) {
+		void error;
+	}
 	syncDecodeCityHistoryControl();
+	if(!persisted)
+		decode_city_history = history;
 }
 
 function cloneDecodeCity(city) {

@@ -23,8 +23,25 @@ Sentry.init({
 		'Database deleted by request of the user',
 		/Java object is gone$/,
 		/Java exception was raised during method invocation$/,
-		/WebViewJavascriptBridge/
+		/WebViewJavascriptBridge/,
+		'QuotaExceededError',
+		/QuotaExceededError/,
+		/exceeded the quota/,
+		/The quota has been exceeded/,
+		/Persistent storage maximum size reached/
 	],
+	beforeSend: function(event, hint) {
+		var original = hint && hint.originalException;
+		var name = original && original.name ? String(original.name) : '';
+		var value = '';
+		if(event && event.exception && event.exception.values && event.exception.values[0])
+			value = String(event.exception.values[0].type || '') + ' ' + String(event.exception.values[0].value || '');
+		if(name == 'QuotaExceededError' || name == 'NS_ERROR_DOM_QUOTA_REACHED')
+			return null;
+		if(value.indexOf('QuotaExceededError') != -1)
+			return null;
+		return event;
+	},
 	denyUrls: [
 		/beacon\.min\.js/,
 		/cdn-cgi\/rum/,

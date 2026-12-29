@@ -23,7 +23,12 @@ if ('serviceWorker' in navigator) {
 	// Worker updates affect future requests. Keep the current UI and result alive;
 	// new page assets take effect on the next user navigation or refresh.
 	window.addEventListener('load', function() {
-		sessionStorage.removeItem('wolo_sw_reloading');
+		try {
+			sessionStorage.removeItem('wolo_sw_reloading');
+		}
+		catch(error) {
+			void error;
+		}
 		navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function(registration) {
 			function promptWaiting(worker) {
 				if (worker) {

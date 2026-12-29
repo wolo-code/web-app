@@ -345,6 +345,19 @@ function isQuotaExceededError(error) {
 		|| message.indexOf('Persistent storage maximum size reached') != -1;
 }
 
+function isIgnorableMapsStorageError(error) {
+	var message = '';
+	if(typeof error == 'string')
+		message = error;
+	else if(error && error.message)
+		message = String(error.message);
+	if(!message)
+		return false;
+	// Google Maps probes sessionStorage while the map starts. A failed probe
+	// is rethrown asynchronously, and the map still finishes loading.
+	return message.indexOf('Storage mechanism: Storage unavailable') != -1;
+}
+
 function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(errorMsg))
 		return;
@@ -354,6 +367,8 @@ function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
 		|| recoverIndexedDbClosingError(error) || recoverIndexedDbClosingError(errorMsg))
 		return;
 	if(isQuotaExceededError(error) || isQuotaExceededError(errorMsg))
+		return;
+	if(isIgnorableMapsStorageError(error) || isIgnorableMapsStorageError(errorMsg))
 		return;
 
 	var exception = normalizeException(errorMsg, url, lineNumber, columnNumber, error);
@@ -460,6 +475,9 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 		return true;
 	if(isQuotaExceededError(error) || isQuotaExceededError(message) || isQuotaExceededError(errorMsg))
 		return true;
+	if(isIgnorableMapsStorageError(error) || isIgnorableMapsStorageError(message)
+		|| isIgnorableMapsStorageError(errorMsg))
+		return true;
 	showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error);
 	return false;
 }
@@ -469,7 +487,8 @@ window.addEventListener('unhandledrejection', function myRejectionHandler(event)
 	if(isIgnorableWebViewBridgeError(reason) || isIgnorableWebViewBridgeError(reason && reason.message)
 		|| isIgnorableServiceWorkerError(reason) || isIgnorableServiceWorkerError(reason && reason.message)
 		|| isIndexedDbUserDeletedError(reason)
-		|| isQuotaExceededError(reason) || isQuotaExceededError(reason && reason.message)) {
+		|| isQuotaExceededError(reason) || isQuotaExceededError(reason && reason.message)
+		|| isIgnorableMapsStorageError(reason) || isIgnorableMapsStorageError(reason && reason.message)) {
 		if(event && typeof event.preventDefault == 'function')
 			event.preventDefault();
 		return;

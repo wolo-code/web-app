@@ -428,8 +428,8 @@ function syncCanonicalWordListInBackground() {
 				}
 				if (JSON.stringify(formatted) !== JSON.stringify(existing) || canon.version !== storedVersion) {
 					applyWordListSnapshot(formatted);
-					saveWordListSnapshot(formatted);
-					saveWordListVersion(canon.version);
+					saveWordListSnapshot(formatted).catch(function() {});
+					saveWordListVersion(canon.version).catch(function() {});
 				}
 				return true;
 			});
@@ -450,7 +450,7 @@ function initOfflineWordList() {
 			return loadBootstrapWordList().then(function(list) {
 				if (applyWordListSnapshot(list)) {
 					initData();
-					saveWordListSnapshot(list);
+					saveWordListSnapshot(list).catch(function() {});
 					syncCanonicalWordListInBackground();
 					return true;
 				}

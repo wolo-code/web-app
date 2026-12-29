@@ -91,7 +91,10 @@ function persistMapViewport() {
 			west: sw.lng()
 		};
 	}
-	saveMapViewport(viewport);
+	var savedViewport = saveMapViewport(viewport);
+	if (savedViewport && typeof savedViewport.catch == 'function') {
+		savedViewport.catch(function() {});
+	}
 	if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
 		navigator.serviceWorker.controller.postMessage({
 			type: 'PRUNE_TILE_CACHE',
@@ -105,8 +108,13 @@ function registerServiceWorkerUpdates() {
 		return;
 	}
 	navigator.serviceWorker.addEventListener('controllerchange', function() {
-		if (sessionStorage.wolo_sw_reloading === '1') {
-			return;
+		try {
+			if (sessionStorage.wolo_sw_reloading === '1') {
+				return;
+			}
+		}
+		catch(error) {
+			void error;
 		}
 	});
 }

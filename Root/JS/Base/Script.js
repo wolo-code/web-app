@@ -296,6 +296,29 @@ function isIgnorableWebViewBridgeError(error) {
 		|| message.indexOf('WebViewJavascriptBridge') != -1;
 }
 
+function isQuotaExceededError(error) {
+	var message = '';
+	var name = '';
+	var code = null;
+	if(typeof error == 'string')
+		message = error;
+	else if(error) {
+		if(error.name)
+			name = String(error.name);
+		if(error.message)
+			message = String(error.message);
+		if(typeof error.code == 'number')
+			code = error.code;
+	}
+	if(name == 'QuotaExceededError')
+		return true;
+	if(code == 22)
+		return true;
+	return message.indexOf('QuotaExceededError') != -1
+		|| message.indexOf('exceeded the quota') != -1
+		|| message.indexOf('quota has been exceeded') != -1;
+}
+
 function isIgnorableServiceWorkerError(error) {
 	var name = error && error.name ? String(error.name) : '';
 	var message = '';
@@ -321,6 +344,8 @@ function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(errorMsg))
 		return;
 	if(isIgnorableServiceWorkerError(error) || isIgnorableServiceWorkerError(errorMsg))
+		return;
+	if(isQuotaExceededError(error) || isQuotaExceededError(errorMsg))
 		return;
 	if(isIndexedDbUserDeletedError(error) || isIndexedDbUserDeletedError(errorMsg)
 		|| recoverIndexedDbClosingError(error) || recoverIndexedDbClosingError(errorMsg))
@@ -428,6 +453,8 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(message)
 		|| isIgnorableWebViewBridgeError(errorMsg))
 		return true;
+	if(isQuotaExceededError(error) || isQuotaExceededError(message) || isQuotaExceededError(errorMsg))
+		return true;
 	showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error);
 	return false;
 }
@@ -436,6 +463,7 @@ window.addEventListener('unhandledrejection', function myRejectionHandler(event)
 	var reason = event.reason || 'Unhandled promise rejection';
 	if(isIgnorableWebViewBridgeError(reason) || isIgnorableWebViewBridgeError(reason && reason.message)
 		|| isIgnorableServiceWorkerError(reason) || isIgnorableServiceWorkerError(reason && reason.message)
+		|| isQuotaExceededError(reason) || isQuotaExceededError(reason && reason.message)
 		|| isIndexedDbUserDeletedError(reason)) {
 		if(event && typeof event.preventDefault == 'function')
 			event.preventDefault();

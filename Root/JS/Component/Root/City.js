@@ -271,8 +271,17 @@ function persistDecodeCityHistory(history) {
 		return;
 
 	decode_city_history = history;
-	localStorage[getDecodeCityStorageKey()] = JSON.stringify(history);
+	var wrote = true;
+	try {
+		localStorage[getDecodeCityStorageKey()] = JSON.stringify(history);
+	}
+	catch(error) {
+		void error;
+		wrote = false;
+	}
 	syncDecodeCityHistoryControl();
+	if(!wrote)
+		decode_city_history = history;
 }
 
 function cloneDecodeCity(city) {

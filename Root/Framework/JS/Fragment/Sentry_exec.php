@@ -23,7 +23,10 @@ Sentry.init({
 		'Database deleted by request of the user',
 		/Java object is gone$/,
 		/Java exception was raised during method invocation$/,
-		/WebViewJavascriptBridge/
+		/WebViewJavascriptBridge/,
+		/QuotaExceededError/,
+		/exceeded the quota/,
+		/quota has been exceeded/
 	],
 	denyUrls: [
 		/beacon\.min\.js/,

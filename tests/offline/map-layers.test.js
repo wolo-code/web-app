@@ -901,7 +901,7 @@ test('overlay backdrop click closes dialogs except the crash dialog', () => {
 	assert.match(overlayJs, /function unbindOverlayBackdropClick/);
 	assert.match(infoJs, /info_intro_close_button/);
 	assert.doesNotMatch(baseJs, /if\(set\)\s*\{\s*localStorage\.note_version/);
-	assert.match(infoJs, /if\(fromIntroProceed[^\n]*\)\s*localStorage\.note_version = CURRENT_VERSION/);
+	assert.match(infoJs, /if\(fromIntroProceed && typeof\(Storage\) !== 'undefined'\) \{\s*try \{\s*localStorage\.note_version = CURRENT_VERSION/);
 	assert.match(overlayJs, /function bindOverlayBackdropClick/);
 	assert.match(scriptJs, /typeof bindOverlayBackdropClick == 'function'/);
 	assert.match(scriptJs, /typeof onOverlayBackdropClick == 'function'/);

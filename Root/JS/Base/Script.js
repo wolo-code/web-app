@@ -331,6 +331,34 @@ function isIgnorableServiceWorkerError(error) {
 	);
 }
 
+function isQuotaExceededError(error) {
+	var name = '';
+	var message = '';
+	var code = null;
+
+	if(typeof error == 'string')
+		message = error;
+	else if(error) {
+		if(error.name)
+			name = String(error.name);
+		if(error.message)
+			message = String(error.message);
+		if(typeof error.code == 'number')
+			code = error.code;
+	}
+
+	// Safari can throw QuotaExceededError with an empty message, including in
+	// private mode on older WebKit. Chrome names the Storage key in the message.
+	if(name == 'QuotaExceededError' || name == 'NS_ERROR_DOM_QUOTA_REACHED')
+		return true;
+	if(code == 22 || code == 1014)
+		return true;
+	return message.indexOf('QuotaExceededError') != -1
+		|| message.indexOf('exceeded the quota') != -1
+		|| message.indexOf('The quota has been exceeded') != -1
+		|| message.indexOf('Persistent storage maximum size reached') != -1;
+}
+
 function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(errorMsg))
 		return;
@@ -340,6 +368,8 @@ function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
 		return;
 	if(isIndexedDbUserDeletedError(error) || isIndexedDbUserDeletedError(errorMsg)
 		|| recoverIndexedDbClosingError(error) || recoverIndexedDbClosingError(errorMsg))
+		return;
+	if(isQuotaExceededError(error) || isQuotaExceededError(errorMsg))
 		return;
 
 	var exception = normalizeException(errorMsg, url, lineNumber, columnNumber, error);
@@ -444,6 +474,8 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(message)
 		|| isIgnorableWebViewBridgeError(errorMsg))
 		return true;
+	if(isQuotaExceededError(error) || isQuotaExceededError(message) || isQuotaExceededError(errorMsg))
+		return true;
 	if(isIgnorableMapsStorageError(error) || isIgnorableMapsStorageError(message)
 		|| isIgnorableMapsStorageError(errorMsg))
 		return true;
@@ -456,7 +488,8 @@ window.addEventListener('unhandledrejection', function myRejectionHandler(event)
 	if(isIgnorableWebViewBridgeError(reason) || isIgnorableWebViewBridgeError(reason && reason.message)
 		|| isIgnorableMapsStorageError(reason) || isIgnorableMapsStorageError(reason && reason.message)
 		|| isIgnorableServiceWorkerError(reason) || isIgnorableServiceWorkerError(reason && reason.message)
-		|| isIndexedDbUserDeletedError(reason)) {
+		|| isIndexedDbUserDeletedError(reason)
+		|| isQuotaExceededError(reason) || isQuotaExceededError(reason && reason.message)) {
 		if(event && typeof event.preventDefault == 'function')
 			event.preventDefault();
 		return;

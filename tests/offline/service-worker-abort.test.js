@@ -91,6 +91,7 @@ test('showErrorPrompt skips ignorable service worker aborts', () => {
 	vm.runInContext(extractFunction(source, 'isIgnorableWebViewBridgeError'), sandbox);
 	vm.runInContext(extractFunction(source, 'isIgnorableMapsStorageError'), sandbox);
 	vm.runInContext(extractFunction(source, 'isIgnorableServiceWorkerError'), sandbox);
+	vm.runInContext(extractFunction(source, 'isQuotaExceededError'), sandbox);
 	vm.runInContext(extractFunction(source, 'normalizeException'), sandbox);
 	vm.runInContext(extractFunction(source, 'reportExceptionPrompt'), sandbox);
 	vm.runInContext(

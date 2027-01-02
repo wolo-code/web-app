@@ -296,6 +296,20 @@ function isIgnorableWebViewBridgeError(error) {
 		|| message.indexOf('WebViewJavascriptBridge') != -1;
 }
 
+function isIgnorableMapsStorageError(error) {
+	var message = '';
+	if(typeof error == 'string')
+		message = error;
+	else if(error && error.message)
+		message = String(error.message);
+	if(!message)
+		return false;
+	// Google Maps reads sessionStorage during startup. When that store exists
+	// but cannot keep a write, Maps throws this Closure error. The map still
+	// loads, and reloading cannot make the store writable.
+	return message.indexOf('Storage mechanism: Storage unavailable') != -1;
+}
+
 function isIgnorableServiceWorkerError(error) {
 	var name = error && error.name ? String(error.name) : '';
 	var message = '';
@@ -347,6 +361,8 @@ function isQuotaExceededError(error) {
 
 function showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error) {
 	if(isIgnorableWebViewBridgeError(error) || isIgnorableWebViewBridgeError(errorMsg))
+		return;
+	if(isIgnorableMapsStorageError(error) || isIgnorableMapsStorageError(errorMsg))
 		return;
 	if(isIgnorableServiceWorkerError(error) || isIgnorableServiceWorkerError(errorMsg))
 		return;
@@ -460,6 +476,9 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 		return true;
 	if(isQuotaExceededError(error) || isQuotaExceededError(message) || isQuotaExceededError(errorMsg))
 		return true;
+	if(isIgnorableMapsStorageError(error) || isIgnorableMapsStorageError(message)
+		|| isIgnorableMapsStorageError(errorMsg))
+		return true;
 	showErrorPrompt(errorMsg, url, lineNumber, columnNumber, error);
 	return false;
 }
@@ -467,6 +486,7 @@ window.onerror = function myErrorHandler(errorMsg, url, lineNumber, columnNumber
 window.addEventListener('unhandledrejection', function myRejectionHandler(event) {
 	var reason = event.reason || 'Unhandled promise rejection';
 	if(isIgnorableWebViewBridgeError(reason) || isIgnorableWebViewBridgeError(reason && reason.message)
+		|| isIgnorableMapsStorageError(reason) || isIgnorableMapsStorageError(reason && reason.message)
 		|| isIgnorableServiceWorkerError(reason) || isIgnorableServiceWorkerError(reason && reason.message)
 		|| isIndexedDbUserDeletedError(reason)
 		|| isQuotaExceededError(reason) || isQuotaExceededError(reason && reason.message)) {

@@ -28,7 +28,8 @@ Sentry.init({
 		/QuotaExceededError/,
 		/exceeded the quota/,
 		/The quota has been exceeded/,
-		/Persistent storage maximum size reached/
+		/Persistent storage maximum size reached/,
+		/Storage mechanism: Storage unavailable/
 	],
 	beforeSend: function(event, hint) {
 		var original = hint && hint.originalException;
